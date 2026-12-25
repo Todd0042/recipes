@@ -4,7 +4,7 @@ import '../styles/global.css';
 interface Props {
   title?: string;
   description?: string;
-  activeNav?: 'browse' | 'pantry' | 'waste-nothing' | 'shopping-list' | 'import' | 'recipe';
+  activeNav?: 'browse' | 'pantry' | 'waste-nothing' | 'shopping-list' | 'submit' | 'import' | 'recipe';
   jsonLd?: Record<string, unknown>;
 }
 
@@ -91,6 +91,17 @@ const {
               ]}
             >
               Shopping List
+            </a>
+            <a
+              href="/submit"
+              class:list={[
+                'rounded-md px-2.5 py-1.5 text-xs font-medium transition sm:text-sm',
+                activeNav === 'submit'
+                  ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-950'
+                  : 'text-stone-600 hover:text-stone-950 dark:text-stone-400 dark:hover:text-stone-100',
+              ]}
+            >
+              Submit
             </a>
             <a
               href="/import"

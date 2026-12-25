@@ -1,0 +1,8 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CommunityRecipeLoader from '../components/CommunityRecipeLoader';
+---
+
+<BaseLayout title="Community Recipe — OpenKitchen" activeNav="recipe">
+  <CommunityRecipeLoader client:load />
+</BaseLayout>

@@ -105,6 +105,15 @@ export const classificationSchema = z.object({
   has_experiment_notes: z.boolean().default(false),
 });
 
+export const submissionRightsSchema = z.object({
+  author: z.string().min(1).default('Anonymous'),
+  agreed_open_free: z.literal(true),
+  no_copyright_trademark: z.literal(true),
+  license: z.literal('CC0-1.0').default('CC0-1.0'),
+});
+
+export const FORBIDDEN_IP_REGEX = /(\u00a9|\u00ae|\u2122|\(c\)|\(r\)|\(tm\)|all rights reserved)/i;
+
 export const recipeSchema = z.object({
   schema_version: z.string().min(1),
   slug: z.string().regex(/^[a-z0-9-]+$/, 'Slug must be lowercase alphanumeric with hyphens'),
@@ -115,6 +124,7 @@ export const recipeSchema = z.object({
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/)
     .optional(),
+  submission: submissionRightsSchema.optional(),
   classification: classificationSchema,
   parts: z.array(recipePartSchema).min(1),
   plating: platingSchema.optional(),
@@ -136,6 +146,7 @@ export interface RecipeIndexEntry {
   summary: string;
   date_added: string;
   updated_at?: string;
+  source?: 'static' | 'community' | 'local';
   classification: Recipe['classification'];
   ingredient_count: number;
   part_count: number;

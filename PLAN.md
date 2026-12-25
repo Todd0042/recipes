@@ -10,6 +10,7 @@ Build a fast, public-first recipe web application backed directly by structured 
 - **No dark patterns or popups:** No newsletter modals, cookie-consent banners (zero tracking cookies used), or ad clutter.
 - **Recipe-first layout:** No multi-paragraph SEO life stories before ingredients—every page opens straight into the title, metadata summary, ingredients, and instructions.
 - **Open & portable data:** Recipes live as clean, structured `.json` files under `recipes/`, so the collection is directly machine-readable, collapsible in any editor or UI, and easy to validate, fork, or consume by any tool.
+- **Open Community Submissions (CC0 / No Copyright or Trademark):** Visitors can submit their own recipes (`/submit`) after explicitly accepting that submissions are 100% open and free (`CC0-1.0`) with zero copyright or trademark claims allowed (enforced both in the UI and server-side in `/api/recipes`).
 - **Public Cloudflare hosting:** Hosted on Cloudflare Pages at `openkitchen.todd0042.dev`.
 
 ---

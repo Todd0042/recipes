@@ -11,7 +11,55 @@ import {
   Table2,
   X,
 } from 'lucide-react';
-import type { RecipeIndexEntry } from '../lib/recipe-schema';
+import type { Recipe, RecipeIndexEntry } from '../lib/recipe-schema';
+
+function toClientIndexEntry(recipe: Recipe, source: 'community' | 'local'): RecipeIndexEntry {
+  const allIngredients: string[] = [];
+  const matchSet = new Set<string>();
+  let wasteNothingCount = 0;
+  const searchChunks: string[] = [
+    recipe.title,
+    recipe.summary,
+    ...recipe.classification.course,
+    ...recipe.classification.proteins,
+    ...recipe.classification.key_ingredients,
+    ...recipe.classification.equipment,
+    ...recipe.classification.methods,
+    ...recipe.classification.flavor_profile,
+  ];
+  for (const part of recipe.parts) {
+    searchChunks.push(part.title);
+    for (const ing of part.ingredients) {
+      allIngredients.push(ing.raw);
+      searchChunks.push(ing.raw, ing.item);
+      if (!ing.from_part) matchSet.add(ing.item);
+    }
+    for (const step of part.instructions) searchChunks.push(step.text);
+    if (part.waste_nothing) wasteNothingCount += part.waste_nothing.items.length;
+  }
+  return {
+    slug: recipe.slug,
+    title: recipe.title,
+    summary: recipe.summary,
+    date_added: recipe.date_added,
+    updated_at: recipe.updated_at,
+    source,
+    classification: recipe.classification,
+    ingredient_count: allIngredients.length,
+    part_count: recipe.parts.length,
+    waste_nothing_count: wasteNothingCount,
+    all_ingredients: allIngredients,
+    match_ingredients: Array.from(matchSet),
+    search_text: searchChunks.join(' ').toLowerCase(),
+  };
+}
+
+function getRecipeHref(recipe: RecipeIndexEntry): string {
+  if (recipe.source === 'community' || recipe.source === 'local') {
+    return `/community-recipe?slug=${encodeURIComponent(recipe.slug)}`;
+  }
+  return `/recipes/${recipe.slug}`;
+}
 
 interface FacetItem {
   value: string;
@@ -73,6 +121,7 @@ function matchesFacet(
 }
 
 export default function RecipeExplorer({ recipes, facets }: Props) {
+  const [extraRecipes, setExtraRecipes] = useState<RecipeIndexEntry[]>([]);
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<SortKey>('date_desc');
   const [view, setView] = useState<ViewMode>('grid');
@@ -92,6 +141,50 @@ export default function RecipeExplorer({ recipes, facets }: Props) {
   const [onlyWasteNothing, setOnlyWasteNothing] = useState(false);
   const [onlyExperimentNotes, setOnlyExperimentNotes] = useState(false);
   const [timeBucket, setTimeBucket] = useState<string>('any');
+
+  // Load community-submitted recipes from D1 API + localStorage
+  useEffect(() => {
+    const loadExtra = async () => {
+      const merged = new Map<string, RecipeIndexEntry>();
+      const staticSlugs = new Set(recipes.map((r) => r.slug));
+
+      try {
+        const res = await fetch('/api/recipes');
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data)) {
+            for (const r of data as Recipe[]) {
+              if (!staticSlugs.has(r.slug)) {
+                merged.set(r.slug, toClientIndexEntry(r, 'community'));
+              }
+            }
+          }
+        }
+      } catch {
+        // Static-only mode
+      }
+
+      try {
+        const localRaw = localStorage.getItem('openkitchen:submitted-recipes');
+        if (localRaw) {
+          const list = JSON.parse(localRaw) as Recipe[];
+          for (const r of list) {
+            if (!staticSlugs.has(r.slug) && !merged.has(r.slug)) {
+              merged.set(r.slug, toClientIndexEntry(r, 'local'));
+            }
+          }
+        }
+      } catch {
+        // ignore
+      }
+
+      setExtraRecipes(Array.from(merged.values()));
+    };
+
+    loadExtra();
+  }, [recipes]);
+
+  const allRecipes = useMemo(() => [...recipes, ...extraRecipes], [recipes, extraRecipes]);
 
   // Hydrate initial state from URL query params
   useEffect(() => {
@@ -208,7 +301,7 @@ export default function RecipeExplorer({ recipes, facets }: Props) {
       .split(/\s+/)
       .filter(Boolean);
 
-    const scored = recipes
+    const scored = allRecipes
       .filter((r) => {
         if (terms.length > 0 && !terms.every((t) => r.search_text.includes(t))) {
           return false;
@@ -306,7 +399,7 @@ export default function RecipeExplorer({ recipes, facets }: Props) {
 
     return scored.map((s) => s.recipe);
   }, [
-    recipes,
+    allRecipes,
     query,
     sort,
     logic,
@@ -544,16 +637,20 @@ export default function RecipeExplorer({ recipes, facets }: Props) {
               Open Recipe Index
             </h1>
             <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">
-              Public, zero-gatekeeping recipes. Search, filter by ingredients or equipment, or{' '}
+              Public, zero-gatekeeping recipes. Search, filter by ingredients or equipment,{' '}
               <a href="/pantry" className="font-medium text-amber-700 underline dark:text-amber-400">
                 match what's on hand
+              </a>
+              , or{' '}
+              <a href="/submit" className="font-medium text-amber-700 underline dark:text-amber-400">
+                submit an open recipe
               </a>
               .
             </p>
           </div>
           <div className="flex items-center gap-2 text-xs text-stone-500 dark:text-stone-400">
             <span className="rounded-full bg-stone-100 px-3 py-1 font-medium text-stone-700 dark:bg-stone-800 dark:text-stone-200">
-              {filteredAndSorted.length} of {recipes.length} shown
+              {filteredAndSorted.length} of {allRecipes.length} shown
             </span>
           </div>
         </div>
@@ -709,7 +806,7 @@ export default function RecipeExplorer({ recipes, facets }: Props) {
                     </div>
 
                     <h2 className="mt-3 text-lg font-bold leading-snug text-stone-900 group-hover:text-amber-700 dark:text-stone-100 dark:group-hover:text-amber-400">
-                      <a href={`/recipes/${recipe.slug}`} className="focus:outline-none">
+                      <a href={getRecipeHref(recipe)} className="focus:outline-none">
                         {recipe.title}
                       </a>
                     </h2>
@@ -743,7 +840,7 @@ export default function RecipeExplorer({ recipes, facets }: Props) {
                       {recipe.ingredient_count} ingredients · Added {recipe.date_added}
                     </span>
                     <a
-                      href={`/recipes/${recipe.slug}`}
+                      href={getRecipeHref(recipe)}
                       className="font-semibold text-amber-700 hover:underline dark:text-amber-400"
                     >
                       Open recipe →
@@ -801,7 +898,7 @@ export default function RecipeExplorer({ recipes, facets }: Props) {
                   {filteredAndSorted.map((recipe) => (
                     <tr key={recipe.slug} className="hover:bg-stone-50 dark:hover:bg-stone-800/40">
                       <td className="px-4 py-3 font-semibold text-stone-900 dark:text-stone-100">
-                        <a href={`/recipes/${recipe.slug}`} className="hover:text-amber-700 hover:underline dark:hover:text-amber-400">
+                        <a href={getRecipeHref(recipe)} className="hover:text-amber-700 hover:underline dark:hover:text-amber-400">
                           {recipe.title}
                         </a>
                       </td>
