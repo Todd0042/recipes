@@ -1,0 +1,342 @@
+{
+  "schema_version": "1.0",
+  "slug": "teriyaki-jerky-whiskey-mushroom-ribeye-dinner",
+  "title": "Teriyaki Jerky & Whiskey-Mushroom Ribeye Dinner",
+  "summary": "A multi-part dinner combining homemade teriyaki beef jerky with two-pan cast-iron ribeyes finished in a whiskey-mushroom cream sauce built from the leftover jerky marinade, served alongside mashed potatoes and a cooled charred spiced rum pineapple garnish.",
+  "date_added": "2026-12-25",
+  "classification": {
+    "course": [
+      "Dinner",
+      "Snack"
+    ],
+    "proteins": [
+      "Beef"
+    ],
+    "key_ingredients": [
+      "Eye of Round",
+      "Ribeye",
+      "Mushrooms",
+      "Pineapple",
+      "Whiskey",
+      "Spiced Rum",
+      "Cabernet Sauvignon",
+      "Teriyaki Sauce",
+      "Heavy Cream"
+    ],
+    "equipment": [
+      "Dehydrator",
+      "Cast-Iron Skillet (x2)",
+      "Small Pot",
+      "Dry Skillet"
+    ],
+    "methods": [
+      "Marinating",
+      "Dehydrating",
+      "Charring",
+      "Sautéing",
+      "Two-Pan Searing",
+      "Reduction Sauce"
+    ],
+    "flavor_profile": [
+      "Savory",
+      "Umami",
+      "Sweet & Boozy",
+      "Rich"
+    ],
+    "difficulty": "Project",
+    "multi_part": true,
+    "has_experiment_notes": true
+  },
+  "parts": [
+    {
+      "part": 1,
+      "id": "teriyaki-beef-jerky",
+      "title": "Teriyaki Beef Jerky (0.63 lbs Eye of Round)",
+      "ui": {
+        "collapsible": true,
+        "default_expanded": true
+      },
+      "ingredients": [
+        {
+          "raw": "0.63 lbs (approx. 10 oz) eye of round, fat trimmed, sliced 1/8\" to 1/4\" thick",
+          "quantity": 0.63,
+          "unit": "lbs",
+          "item": "Eye of round",
+          "note": "approx. 10 oz, fat trimmed, sliced 1/8\" to 1/4\" thick"
+        },
+        {
+          "raw": "2 1/2 tbsp Kikkoman Original Teriyaki Marinade & Sauce",
+          "quantity": 2.5,
+          "unit": "tbsp",
+          "item": "Kikkoman Original Teriyaki Marinade & Sauce"
+        },
+        {
+          "raw": "1 3/4 tbsp Less Sodium Soy Sauce",
+          "quantity": 1.75,
+          "unit": "tbsp",
+          "item": "Less Sodium Soy Sauce"
+        },
+        {
+          "raw": "1 1/4 tbsp Lea & Perrins Worcestershire Sauce",
+          "quantity": 1.25,
+          "unit": "tbsp",
+          "item": "Lea & Perrins Worcestershire Sauce"
+        },
+        {
+          "raw": "2 tsp Mizkan Natural Rice Vinegar",
+          "quantity": 2,
+          "unit": "tsp",
+          "item": "Mizkan Natural Rice Vinegar"
+        },
+        {
+          "raw": "1 tsp Garlic powder",
+          "quantity": 1,
+          "unit": "tsp",
+          "item": "Garlic powder"
+        },
+        {
+          "raw": "1 tsp Onion powder",
+          "quantity": 1,
+          "unit": "tsp",
+          "item": "Onion powder"
+        },
+        {
+          "raw": "1/3 tsp Ground mustard",
+          "quantity": 0.333,
+          "unit": "tsp",
+          "item": "Ground mustard"
+        },
+        {
+          "raw": "1 pinch Fine sea salt (adjust ratios to taste)",
+          "quantity": 1,
+          "unit": "pinch",
+          "item": "Fine sea salt",
+          "note": "adjust ratios to taste"
+        }
+      ],
+      "instructions": [
+        {
+          "step": 1,
+          "text": "Whisk all marinade ingredients together."
+        },
+        {
+          "step": 2,
+          "text": "Coat beef strips in a zip-top bag and refrigerate for 6–10 hours."
+        },
+        {
+          "step": 3,
+          "text": "Remove beef, pat dry with paper towels, and dehydrate to desired texture."
+        },
+        {
+          "step": 4,
+          "text": "SAVE ALL LEFTOVER MARINADE FOR THE STEAK SAUCE.",
+          "important": true,
+          "feeds_part": 3
+        }
+      ]
+    },
+    {
+      "part": 2,
+      "id": "charred-spiced-rum-pineapple-garnish",
+      "title": "Charred Spiced Rum Pineapple Garnish",
+      "ui": {
+        "collapsible": true,
+        "default_expanded": true
+      },
+      "ingredients": [
+        {
+          "raw": "Crushed/mashed pineapple, well-strained",
+          "item": "Crushed/mashed pineapple",
+          "note": "well-strained"
+        },
+        {
+          "raw": "Spiced rum",
+          "item": "Spiced rum"
+        }
+      ],
+      "instructions": [
+        {
+          "step": 1,
+          "text": "Press strained pineapple into a dry, hot pan for about 60 seconds to get a light char and caramelization on the edges."
+        },
+        {
+          "step": 2,
+          "text": "Add a splash of spiced rum and simmer until fragrant and slightly thickened."
+        },
+        {
+          "step": 3,
+          "text": "Remove from heat and let cool to room temperature before plating."
+        }
+      ]
+    },
+    {
+      "part": 3,
+      "id": "whiskey-mushroom-marinade-cream-sauce",
+      "title": "Whiskey-Mushroom Marinade Cream Sauce",
+      "ui": {
+        "collapsible": true,
+        "default_expanded": true
+      },
+      "ingredients": [
+        {
+          "raw": "Leftover beef jerky marinade + splash of water",
+          "item": "Leftover beef jerky marinade",
+          "note": "+ splash of water",
+          "from_part": 1
+        },
+        {
+          "raw": "Sliced mushrooms",
+          "item": "Sliced mushrooms"
+        },
+        {
+          "raw": "Whiskey (for soaking + cooking)",
+          "item": "Whiskey",
+          "note": "for soaking + cooking"
+        },
+        {
+          "raw": "Splash of Cabernet Sauvignon",
+          "item": "Cabernet Sauvignon",
+          "note": "splash"
+        },
+        {
+          "raw": "Sliced onions",
+          "item": "Sliced onions"
+        },
+        {
+          "raw": "Butter",
+          "item": "Butter"
+        },
+        {
+          "raw": "Fresh minced garlic (Note: added for extra punch)",
+          "item": "Fresh minced garlic",
+          "note": "added for extra punch"
+        },
+        {
+          "raw": "Heavy whipping cream",
+          "item": "Heavy whipping cream"
+        }
+      ],
+      "instructions": [
+        {
+          "step": 1,
+          "text": "Soak sliced mushrooms in whiskey with a splash of Cabernet Sauvignon."
+        },
+        {
+          "step": 2,
+          "text": "Pour leftover jerky marinade into a small pot with a splash of water (to keep it from over-reducing) and bring to a full rolling boil for 1–2 minutes."
+        },
+        {
+          "step": 3,
+          "text": "Sauté sliced onions in butter until golden. Add fresh minced garlic during the last 1–2 minutes until fragrant."
+        },
+        {
+          "step": 4,
+          "text": "In a separate dry skillet, sauté the soaked mushrooms over medium-high heat, adding splashes of whiskey as needed until tender and all liquid reduces out."
+        },
+        {
+          "step": 5,
+          "text": "Add the boiled marinade and cooked mushrooms to the onions."
+        },
+        {
+          "step": 6,
+          "text": "Stir in a splash of heavy whipping cream and simmer until velvety and reduced."
+        }
+      ]
+    },
+    {
+      "part": 4,
+      "id": "two-pan-cast-iron-ribeyes",
+      "title": "Two-Pan Cast Iron Ribeyes",
+      "ui": {
+        "collapsible": true,
+        "default_expanded": true
+      },
+      "ingredients": [
+        {
+          "raw": "Ribeye steaks",
+          "item": "Ribeye steaks"
+        },
+        {
+          "raw": "Kosher salt (Note: season more generously than last time)",
+          "item": "Kosher salt",
+          "note": "season more generously than last time"
+        },
+        {
+          "raw": "Black pepper",
+          "item": "Black pepper"
+        }
+      ],
+      "instructions": [
+        {
+          "step": 1,
+          "text": "Pat ribeyes dry and season heavily with kosher salt and black pepper."
+        },
+        {
+          "step": 2,
+          "text": "Heat two cast-iron skillets: one screaming hot, one medium."
+        },
+        {
+          "step": 3,
+          "text": "Sear steaks hard in the hot skillet for a deep crust, then move straight to the medium skillet to finish to medium-rare (130°F–135°F internal)."
+        },
+        {
+          "step": 4,
+          "text": "Rest steaks 5–10 minutes before plating."
+        }
+      ]
+    }
+  ],
+  "plating": {
+    "ui": {
+      "collapsible": true,
+      "default_expanded": true
+    },
+    "center": "Medium-rare ribeye smothered in whiskey-mushroom cream sauce",
+    "sides": [
+      {
+        "position": "Side 1",
+        "item": "Mashed potatoes"
+      },
+      {
+        "position": "Side 2",
+        "item": "Cooled charred spiced rum pineapple garnish opposite the potatoes"
+      }
+    ]
+  },
+  "things_to_try_next_time": {
+    "ui": {
+      "collapsible": true,
+      "default_expanded": false
+    },
+    "notes": [
+      {
+        "category": "Marinade",
+        "note": "Add ~1/2 tsp fresh grated ginger to wake up the teriyaki and rice vinegar."
+      },
+      {
+        "category": "Jerky",
+        "note": "Crack coarse black pepper or crushed red pepper flakes over strips before dehydrating."
+      },
+      {
+        "category": "Mushrooms",
+        "note": "Let soaked mushrooms sit untouched in the hot skillet for 2–3 minutes per side for deeper browning before stirring."
+      },
+      {
+        "category": "Sauce",
+        "note": "Deglaze the hot steak-searing cast iron with a splash of boiled marinade or Cabernet to capture the browned beef bits, then stir into the sauce."
+      },
+      {
+        "category": "Sauce",
+        "note": "Simmer 2 sprigs of fresh thyme with the onions in butter (remove stems before plating)."
+      },
+      {
+        "category": "Steaks",
+        "note": "Dry brine ribeyes with kosher salt uncovered on a wire rack in the fridge 12–24 hours ahead for a crispier crust."
+      },
+      {
+        "category": "Steaks",
+        "note": "Rest cooked steaks on a warm plate so the ribeye fat stays soft and glossy."
+      }
+    ]
+  }
+}

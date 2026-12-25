@@ -2,14 +2,14 @@
 
 ## 1. Vision & Core Principles
 
-Build a fast, public-first recipe web application backed directly by Markdown files in this repository. Every recipe is immediately readable, searchable, sortable, filterable, and exportable without friction.
+Build a fast, public-first recipe web application backed directly by structured JSON files in this repository. Every recipe is immediately readable, searchable, sortable, filterable, collapsible by section, and exportable without friction.
 
 ### Non-Negotiable Rules (Zero Gatekeeping)
 - **No login walls or accounts:** Every recipe, filter, sort mode, print view, and export is 100% accessible anonymously.
 - **No paywalls or "member-only" tiers:** All content and features are free and public.
 - **No dark patterns or popups:** No newsletter modals, cookie-consent banners (zero tracking cookies used), or ad clutter.
 - **Recipe-first layout:** No multi-paragraph SEO life stories before ingredients—every page opens straight into the title, metadata summary, ingredients, and instructions.
-- **Open & portable data:** Recipes live as human-readable `.md` files with YAML frontmatter under `recipes/`, so the collection remains usable directly in Git, any Markdown viewer, or any future tool.
+- **Open & portable data:** Recipes live as clean, structured `.json` files under `recipes/`, so the collection is directly machine-readable, collapsible in any editor or UI, and easy to validate, fork, or consume by any tool.
 
 ---
 
@@ -19,39 +19,44 @@ Build a fast, public-first recipe web application backed directly by Markdown fi
 ```text
 recipes/
 ├── recipes/
-│   └── teriyaki-jerky-whiskey-mushroom-ribeye-dinner.md
+│   └── teriyaki-jerky-whiskey-mushroom-ribeye-dinner.json
 ├── PLAN.md
 ├── package.json
 └── src/                      # Static web app (added in Phase 2)
 ```
 
-### Markdown Frontmatter Schema
-Every recipe `.md` file uses structured YAML frontmatter validated at build time (e.g., via Zod):
+### Recipe JSON Schema (`recipes/*.json`)
+Every recipe `.json` file follows a clean nested structure validated at build time (via Zod + JSON Schema) so each section (`classification`, `parts[]`, `plating`, `things_to_try_next_time`) is natively collapsible both in raw JSON and in the web UI:
 
-| Field | Type | Purpose |
+| Path | Type | Purpose |
 | :--- | :--- | :--- |
-| `title` | `string` | Display title |
+| `schema_version` | `string` | Schema version for safe forward migrations |
 | `slug` | `string` | URL-safe unique identifier |
+| `title` | `string` | Display title |
+| `summary` | `string` | Concise 1–2 sentence overview |
 | `date_added` | `YYYY-MM-DD` | Sort by newest / oldest |
 | `updated_at` | `YYYY-MM-DD` *(optional)* | Sort by recently refined |
-| `course` | `string[]` | e.g., `Dinner`, `Snack`, `Side`, `Sauce`, `Dessert` |
-| `proteins` | `string[]` | e.g., `Beef`, `Chicken`, `Pork`, `Seafood`, `Vegetarian` |
-| `key_ingredients` | `string[]` | Normalized tags for ingredient include/exclude filters |
-| `equipment` | `string[]` | e.g., `Cast-Iron Skillet`, `Dehydrator`, `Grill`, `Dutch Oven` |
-| `methods` | `string[]` | e.g., `Marinating`, `Searing`, `Dehydrating`, `Smoking` |
-| `flavor_profile` | `string[]` | e.g., `Savory`, `Umami`, `Spicy`, `Sweet & Boozy` |
-| `dietary` | `string[]` *(optional)* | e.g., `Gluten-Free`, `Dairy-Free`, `High-Protein` |
-| `active_minutes` | `number` *(optional)* | Hands-on time for sorting & time-bucket filters |
-| `total_minutes` | `number` *(optional)* | Total elapsed time including marinating/resting |
-| `difficulty` | `Easy \| Intermediate \| Project` | Effort filter and sort order |
-| `servings` | `string \| number` *(optional)* | Base yield for client-side scaling |
-| `multi_part` | `boolean` | Flags multi-component meals (e.g., main + sauce + garnish) |
-| `has_experiment_notes` | `boolean` | Flags recipes that include a "Things to Try Next Time" log |
+| `classification.course` | `string[]` | e.g., `Dinner`, `Snack`, `Side`, `Sauce`, `Dessert` |
+| `classification.proteins` | `string[]` | e.g., `Beef`, `Chicken`, `Pork`, `Seafood`, `Vegetarian` |
+| `classification.key_ingredients` | `string[]` | Normalized tags for ingredient include/exclude filters |
+| `classification.equipment` | `string[]` | e.g., `Cast-Iron Skillet (x2)`, `Dehydrator`, `Grill`, `Dutch Oven` |
+| `classification.methods` | `string[]` | e.g., `Marinating`, `Searing`, `Dehydrating`, `Reduction Sauce` |
+| `classification.flavor_profile` | `string[]` | e.g., `Savory`, `Umami`, `Spicy`, `Sweet & Boozy` |
+| `classification.dietary` | `string[]` *(optional)* | e.g., `Gluten-Free`, `Dairy-Free`, `High-Protein` |
+| `classification.active_minutes` | `number` *(optional)* | Hands-on time for sorting & time-bucket filters |
+| `classification.total_minutes` | `number` *(optional)* | Total elapsed time including marinating/resting |
+| `classification.difficulty` | `Easy \| Intermediate \| Project` | Effort filter and sort order |
+| `classification.servings` | `string \| number` *(optional)* | Base yield for client-side scaling |
+| `classification.multi_part` | `boolean` | Flags multi-component meals (e.g., main + sauce + garnish) |
+| `classification.has_experiment_notes` | `boolean` | Flags recipes that include a `things_to_try_next_time` log |
+| `parts[]` | `object[]` | Collapsible recipe components with structured `ingredients[]` (`raw`, `quantity`, `unit`, `item`, `note`) and `instructions[]` (`step`, `text`, `important`, `feeds_part`) |
+| `plating` | `object` | Collapsible plating layout (`center`, `sides[]`) |
+| `things_to_try_next_time` | `object` | Collapsible list of iterative cooking notes (`{ category, note }`) |
 
 Derived automatically during the build step:
-- `ingredient_count`: Parsed count of bulleted ingredients across all parts.
-- `part_count`: Number of recipe sections/parts.
-- `search_text`: Normalized plaintext across title, ingredients, instructions, plating, and experiment notes.
+- `ingredient_count`: Count of entries across `parts[].ingredients[]`.
+- `part_count`: Length of `parts[]`.
+- `search_text`: Normalized plaintext across `title`, `summary`, `parts[].ingredients[].raw`, `parts[].instructions[].text`, `plating`, and `things_to_try_next_time.notes[]`.
 
 ---
 
@@ -95,15 +100,15 @@ Users can switch between **Card Grid** view and **Sortable Data Table** view:
 ## 4. Recipe Page & Kitchen UX
 
 Designed specifically to stay usable on a phone or tablet next to a hot stove:
-- **Multi-Part Layout:** Multi-part recipes (like a jerky + sauce + steak + garnish dinner) render a sticky section jump-bar and clearly separate each part's ingredients and steps, highlighting cross-part dependencies (e.g., saving leftover marinade for the sauce).
+- **Collapsible Multi-Part Layout:** Multi-part recipes (like a jerky + sauce + steak + garnish dinner) render a sticky section jump-bar, **Expand All / Collapse All** controls, and independently collapsible cards for each part, plating guide, and `things_to_try_next_time` notes (honoring `ui.default_expanded` while persisting user collapse preferences in `localStorage`). Cross-part dependencies (e.g., `feeds_part` / `from_part` for saving leftover marinade) are highlighted cleanly.
 - **Interactive Checkboxes (Local Only):** Tap ingredients as you gather/measure them and tap steps as you complete them (persisted per slug in `localStorage`, no account required).
 - **Keep Screen On:** Optional toggle using the browser Screen Wake Lock API so tablets/phones do not sleep mid-cook.
-- **Scale Servings (`0.5x`, `1x`, `2x`, custom):** Parses numeric quantities in ingredient lines to scale measurements cleanly on the fly.
+- **Scale Servings (`0.5x`, `1x`, `2x`, custom):** Uses structured `quantity` and `unit` fields directly in each ingredient object—zero fragile regex guessing.
 - **Inline Step Timers:** Automatically detects duration phrases in steps (e.g., `60 seconds`, `1–2 minutes`, `5–10 minutes`) and offers one-tap countdown timers.
-- **Experiment Notes Callout:** Dedicated styling for `Things to Try Next Time` so future adjustments stand out clearly.
+- **Experiment Notes Callout:** Collapsible `Things to Try Next Time` card (collapsed or expanded on demand) so future adjustments stand out clearly.
 - **Clean Print & Raw Export:**
-  - `@media print` stylesheet removes navigation/buttons and formats ingredients + steps cleanly onto minimal pages.
-  - One-click **Download `.md`** and **Copy Markdown** buttons on every recipe.
+  - `@media print` stylesheet expands all sections, hides UI chrome, and formats ingredients + steps cleanly onto minimal pages.
+  - One-click **Download `.json`** and **Copy JSON / Markdown** buttons on every recipe.
 
 ---
 
@@ -113,8 +118,7 @@ Designed specifically to stay usable on a phone or tablet next to a hot stove:
 - **Framework:** **Astro** (or **Vite + React/TypeScript**) with **Tailwind CSS**.
   - Astro ships zero unnecessary JS by default for individual recipe pages and hydrates a lightweight interactive island (React/Svelte/Solid) for the filter/sort explorer and kitchen helpers.
 - **Build-Time Content Pipeline:**
-  - `gray-matter` + `zod` validates every `recipes/*.md` file during `npm run build` (failing fast if frontmatter is malformed).
-  - `remark` / `rehype` compiles Markdown into semantic HTML.
+  - `zod` validates every `recipes/*.json` file during `npm run build` (failing fast if any schema field is malformed), with an optional JSON Schema file (`recipe.schema.json`) for IDE autocomplete.
   - Build script emits:
     - Static HTML route per recipe (`/recipes/<slug>/`) with OpenGraph & Schema.org `Recipe` JSON-LD metadata.
     - `/recipes-index.json` (lightweight searchable/sortable index for client-side filtering).
@@ -122,7 +126,7 @@ Designed specifically to stay usable on a phone or tablet next to a hot stove:
     - `/feed.xml` (RSS/Atom feed of newly added/updated recipes).
 - **Hosting & CI/CD:**
   - **GitHub Pages** or **Cloudflare Pages** (free, unlimited public bandwidth, HTTPS, zero server upkeep).
-  - GitHub Actions workflow validates Markdown schemas on every commit/PR and auto-deploys the static bundle on push to `main`.
+  - GitHub Actions workflow validates JSON schemas on every commit/PR and auto-deploys the static bundle on push to `main`.
 - **Privacy & Performance:**
   - Zero third-party trackers, zero ad networks, zero external font/script bloat.
   - Accessible keyboard navigation, high-contrast light and dark themes, and mobile-first touch targets.
@@ -133,15 +137,14 @@ Designed specifically to stay usable on a phone or tablet next to a hot stove:
 
 1. **Phase 1 — Repository & Content Standard (Current)**
    - Initialize `recipes` GitHub repository.
-   - Store initial recipe in `recipes/` using standardized YAML frontmatter + structured Markdown sections.
-   - Finalize `PLAN.md`.
+   - Store initial recipe as structured, collapsible JSON in `recipes/` and finalize `PLAN.md`.
 2. **Phase 2 — Build Pipeline & Explorer UI**
    - Scaffold Astro + TypeScript + Tailwind project.
-   - Implement Zod schema validation for `recipes/*.md` and generate `/recipes-index.json`.
+   - Implement Zod validation (`recipe.schema.json`) for `recipes/*.json` and generate `/recipes-index.json`.
    - Build the main browse view with full-text search, multi-facet include/exclude filters, URL query-param sync, and Grid + Sortable Table views.
 3. **Phase 3 — Kitchen-Ready Recipe View & Exports**
-   - Render multi-part recipes with jump navigation, ingredient/step checkboxes, serving scaler, Wake Lock toggle, inline timers, and print CSS.
-   - Add raw `.md` download, `/recipes-full.json`, and `/feed.xml`.
+   - Render collapsible multi-part recipes with Expand/Collapse All, jump navigation, ingredient/step checkboxes, serving scaler, Wake Lock toggle, inline timers, and print CSS.
+   - Add raw `.json` download, `/recipes-full.json`, and `/feed.xml`.
 4. **Phase 4 — Public Deployment & Automation**
    - Configure GitHub Actions for schema checks + automated deployment to GitHub Pages / Cloudflare Pages.
    - Verify Lighthouse accessibility/performance scores and mobile usability.
