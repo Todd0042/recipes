@@ -83,6 +83,7 @@ export const recipeAlterationSchema = z.object({
   author: z.string().min(1).default('Anonymous'),
   created_at: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   color: z.enum(['fuchsia', 'sky', 'orange', 'violet', 'rose', 'teal']).optional(),
+  tried_count: z.number().int().nonnegative().default(0),
   agreed_public_free: z.literal(true),
   license: z.literal('CC0-1.0').default('CC0-1.0'),
   changes: z.array(alterationChangeSchema).min(1),

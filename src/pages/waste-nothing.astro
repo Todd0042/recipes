@@ -18,14 +18,27 @@ const bridges = buildWasteNothingBridges(recipes);
       <p class="mt-1 text-sm text-stone-700 dark:text-stone-300">
         Every marinade, trim, juice, or cooking liquid worth saving—mapped directly to the next dish or component.
       </p>
+
+      <div class="mt-4">
+        <label for="waste-search" class="sr-only">Filter leftover bridges</label>
+        <input
+          id="waste-search"
+          type="search"
+          placeholder="What leftover bit do you have? (e.g., marinade, fat, pineapple, mushrooms)..."
+          class="w-full rounded-xl border border-emerald-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-emerald-600 focus:outline-none dark:border-emerald-800 dark:bg-stone-950 dark:text-stone-100"
+        />
+      </div>
     </section>
 
     {bridges.length === 0 ? (
       <p class="text-sm text-stone-500">No waste-nothing bridges recorded yet.</p>
     ) : (
-      <div class="grid grid-cols-1 gap-4">
+      <div id="waste-grid" class="grid grid-cols-1 gap-4">
         {bridges.map((bridge) => (
-          <article class="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs dark:border-stone-800 dark:bg-stone-900">
+          <article
+            data-search={`${bridge.leftover} ${bridge.target_title ?? ''} ${bridge.action} ${bridge.recipe_title}`.toLowerCase()}
+            class="waste-card rounded-2xl border border-stone-200 bg-white p-5 shadow-xs dark:border-stone-800 dark:bg-stone-900"
+          >
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
                 {bridge.header}
@@ -63,4 +76,16 @@ const bridges = buildWasteNothingBridges(recipes);
       </div>
     )}
   </div>
+
+  <script is:inline>
+    const input = document.getElementById('waste-search');
+    const cards = Array.from(document.querySelectorAll('.waste-card'));
+    input?.addEventListener('input', () => {
+      const q = input.value.trim().toLowerCase();
+      for (const card of cards) {
+        const hay = card.getAttribute('data-search') || '';
+        card.style.display = !q || hay.includes(q) ? '' : 'none';
+      }
+    });
+  </script>
 </BaseLayout>

@@ -1,0 +1,9 @@
+name = "openkitchen"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "dist"
+
+# Uncomment and set database_id after running: npx wrangler d1 create openkitchen-alterations
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "openkitchen-alterations"
+# database_id = "<your-d1-database-id>"

@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ShoppingList from '../components/ShoppingList';
+import { loadAllRecipes } from '../lib/recipes';
+
+const recipes = loadAllRecipes();
+---
+
+<BaseLayout title="Shopping List — OpenKitchen" activeNav="shopping-list">
+  <ShoppingList client:load recipes={recipes} />
+</BaseLayout>

@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
+import QRCode from 'qrcode';
 import {
+  CalendarClock,
   Check,
+  ChefHat,
   ChevronDown,
+  ChevronLeft,
   ChevronRight,
   Clock,
   Copy,
@@ -11,8 +15,10 @@ import {
   Printer,
   Recycle,
   RotateCcw,
+  ShoppingCart,
   Sparkles,
   Sun,
+  ThumbsUp,
   Trash2,
   X,
 } from 'lucide-react';
@@ -33,7 +39,38 @@ function formatScaledQuantity(qty: number, scale: number): string {
   return Number.isInteger(rounded) ? String(rounded) : String(rounded).replace(/\.?0+$/, '');
 }
 
-function formatIngredientText(ing: RecipeIngredient, scale: number): string {
+function formatIngredientText(
+  ing: RecipeIngredient,
+  scale: number,
+  unitSystem: 'us' | 'metric' = 'us',
+): string {
+  if (unitSystem === 'metric' && ing.quantity !== undefined && ing.unit) {
+    const qty = ing.quantity * scale;
+    const u = ing.unit.toLowerCase();
+    let metricQty: number | null = null;
+    let metricUnit = '';
+    if (u === 'lbs' || u === 'lb') {
+      metricQty = Math.round(qty * 453.592);
+      metricUnit = 'g';
+    } else if (u === 'oz') {
+      metricQty = Math.round(qty * 28.3495);
+      metricUnit = 'g';
+    } else if (u === 'tbsp') {
+      metricQty = Math.round(qty * 14.7868);
+      metricUnit = 'ml';
+    } else if (u === 'tsp') {
+      metricQty = Math.round(qty * 4.9289 * 10) / 10;
+      metricUnit = 'ml';
+    } else if (u === 'cup' || u === 'cups') {
+      metricQty = Math.round(qty * 236.588);
+      metricUnit = 'ml';
+    }
+    if (metricQty !== null) {
+      const note = ing.note ? ` (${ing.note})` : '';
+      return `${metricQty} ${metricUnit} ${ing.item}${note}`;
+    }
+  }
+
   if (scale === 1 || ing.quantity === undefined) {
     return ing.raw;
   }
@@ -41,6 +78,65 @@ function formatIngredientText(ing: RecipeIngredient, scale: number): string {
   const unit = ing.unit ? ` ${ing.unit}` : '';
   const note = ing.note ? ` (${ing.note})` : '';
   return `${scaled}${unit} ${ing.item}${note}`;
+}
+
+function formatStepTextUnits(text: string, unitSystem: 'us' | 'metric'): string {
+  if (unitSystem === 'us') return text;
+  return text.replace(/(\d+)\s*°?\s*F\b/g, (_, fStr) => {
+    const c = Math.round(((Number(fStr) - 32) * 5) / 9);
+    return `${c}°C`;
+  });
+}
+
+function estimatePartMinutes(part: Recipe['parts'][number]): { activeMin: number; passiveMin: number; label: string } {
+  let passiveMin = 0;
+  let activeMin = 0;
+  const combined = part.instructions.map((i) => i.text).join(' ');
+
+  const hrMatches = combined.matchAll(/(\d+)(?:\s*[–-]\s*(\d+))?\s*hours?\b/gi);
+  for (const m of hrMatches) {
+    const hrs = Number(m[2] ?? m[1]);
+    passiveMin += hrs * 60;
+  }
+
+  const minMatches = combined.matchAll(/(\d+)(?:\s*[–-]\s*(\d+))?\s*minutes?\b/gi);
+  for (const m of minMatches) {
+    const mins = Number(m[2] ?? m[1]);
+    activeMin += mins;
+  }
+
+  const secMatches = combined.matchAll(/(\d+)(?:\s*[–-]\s*(\d+))?\s*seconds?\b/gi);
+  for (const m of secMatches) {
+    const secs = Number(m[2] ?? m[1]);
+    activeMin += Math.max(1, Math.round(secs / 60));
+  }
+
+  if (/dehydrate/i.test(combined) && passiveMin === 0) {
+    passiveMin += 240;
+  }
+
+  if (activeMin === 0 && passiveMin === 0) {
+    activeMin = Math.max(5, part.instructions.length * 4);
+  }
+
+  const total = activeMin + passiveMin;
+  const hours = Math.floor(total / 60);
+  const mins = total % 60;
+  const label = hours > 0 ? `~${hours}h ${mins}m` : `~${total}m`;
+  return { activeMin, passiveMin, label };
+}
+
+function subtractMinutesFromTime(hhmm: string, minutesToSubtract: number): string {
+  const [hStr, mStr] = hhmm.split(':');
+  const baseMins = Number(hStr) * 60 + Number(mStr);
+  let target = (baseMins - minutesToSubtract) % 1440;
+  if (target < 0) target += 1440;
+  const dayOffset = baseMins - minutesToSubtract < 0 ? ' (earlier / day prior)' : '';
+  const hh = Math.floor(target / 60);
+  const mm = target % 60;
+  const period = hh >= 12 ? 'PM' : 'AM';
+  const hh12 = hh % 12 === 0 ? 12 : hh % 12;
+  return `${hh12}:${String(mm).padStart(2, '0')} ${period}${dayOffset}`;
 }
 
 function extractTimerSeconds(text: string): { label: string; seconds: number } | null {
@@ -206,8 +302,17 @@ function renderAlteredText(baseText: string, matches: MatchedAlteration[], showA
 
 export default function RecipeView({ recipe }: Props) {
   const [scale, setScale] = useState(1);
+  const [unitSystem, setUnitSystem] = useState<'us' | 'metric'>('us');
   const [checkedIngredients, setCheckedIngredients] = useState<Record<string, boolean>>({});
   const [checkedSteps, setCheckedSteps] = useState<Record<string, boolean>>({});
+  const [showTimeline, setShowTimeline] = useState(false);
+  const [eatAtTime, setEatAtTime] = useState('19:00');
+  const [cookMode, setCookMode] = useState(false);
+  const [cookFlatIndex, setCookFlatIndex] = useState(0);
+  const [recipeQrDataUrl, setRecipeQrDataUrl] = useState<string>('');
+  const [shoppingQrDataUrl, setShoppingQrDataUrl] = useState<string>('');
+  const [triedCounts, setTriedCounts] = useState<Record<string, number>>({});
+  const [triedVoted, setTriedVoted] = useState<Record<string, boolean>>({});
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>(() => {
     const init: Record<string, boolean> = {};
     for (const part of recipe.parts) {
@@ -397,6 +502,7 @@ export default function RecipeView({ recipe }: Props) {
       author: altAuthor.trim() || 'Anonymous',
       created_at: new Date().toISOString().slice(0, 10),
       color: assignedColor,
+      tried_count: 0,
       agreed_public_free: true,
       license: 'CC0-1.0',
       changes: finalChanges,
@@ -446,6 +552,95 @@ export default function RecipeView({ recipe }: Props) {
       // ignore
     }
   };
+
+  const shoppingListHref = useMemo(() => {
+    const params = new URLSearchParams();
+    params.set('recipes', recipe.slug);
+    if (scale !== 1) params.set('scale', String(scale));
+    if (selectedAlterationId !== 'base' && selectedAlterationId !== 'all') {
+      params.set('alt', selectedAlterationId);
+    }
+    return `/shopping-list?${params.toString()}`;
+  }, [recipe.slug, scale, selectedAlterationId]);
+
+  useEffect(() => {
+    const origin =
+      typeof window !== 'undefined' && window.location.origin
+        ? window.location.origin
+        : 'https://openkitchen.todd0042.dev';
+    const altParam =
+      selectedAlterationId !== 'base' ? `?alt=${encodeURIComponent(selectedAlterationId)}` : '';
+    const recipeFullUrl = `${origin}/recipes/${recipe.slug}${altParam}`;
+    const shoppingFullUrl = `${origin}${shoppingListHref}`;
+
+    QRCode.toDataURL(recipeFullUrl, { width: 132, margin: 1 })
+      .then(setRecipeQrDataUrl)
+      .catch(() => {});
+    QRCode.toDataURL(shoppingFullUrl, { width: 132, margin: 1 })
+      .then(setShoppingQrDataUrl)
+      .catch(() => {});
+  }, [recipe.slug, selectedAlterationId, shoppingListHref]);
+
+  const flatCookSteps = useMemo(() => {
+    return recipe.parts.flatMap((part) =>
+      part.instructions.map((inst, idx) => ({
+        part,
+        inst,
+        idx,
+      })),
+    );
+  }, [recipe.parts]);
+
+  const reverseTimeline = useMemo(() => {
+    const items: { part: number; title: string; startLabel: string; durationLabel: string }[] = [];
+    let cumulativeBack = 0;
+    for (let i = recipe.parts.length - 1; i >= 0; i--) {
+      const part = recipe.parts[i];
+      const est = estimatePartMinutes(part);
+      // Part 1 jerky dehydrating/marinating happens ahead; sequential dinner parts stack before dinner
+      cumulativeBack += est.activeMin + est.passiveMin;
+      items.unshift({
+        part: part.part,
+        title: part.title,
+        startLabel: subtractMinutesFromTime(eatAtTime, cumulativeBack),
+        durationLabel: est.label,
+      });
+    }
+    return items;
+  }, [recipe.parts, eatAtTime]);
+
+  const markAlterationTried = async (altId: string) => {
+    if (triedVoted[altId]) return;
+    setTriedVoted((prev) => ({ ...prev, [altId]: true }));
+    setTriedCounts((prev) => ({
+      ...prev,
+      [altId]: (prev[altId] ?? activeAlteration?.tried_count ?? 0) + 1,
+    }));
+    try {
+      await fetch('/api/alterations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'tried', id: altId, slug: recipe.slug }),
+      });
+    } catch {
+      // static fallback ignores network failure
+    }
+  };
+
+  useEffect(() => {
+    if (!cookMode) return;
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setCookMode(false);
+      if (e.key === 'ArrowRight') {
+        setCookFlatIndex((i) => Math.min(flatCookSteps.length - 1, i + 1));
+      }
+      if (e.key === 'ArrowLeft') {
+        setCookFlatIndex((i) => Math.max(0, i - 1));
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [cookMode, flatCookSteps.length]);
 
   useEffect(() => {
     if (!activeTimer || !activeTimer.running) return;
@@ -572,50 +767,95 @@ export default function RecipeView({ recipe }: Props) {
     <div className="space-y-6">
       {/* Header Card */}
       <header className="rounded-2xl border border-stone-200 bg-white p-6 shadow-xs dark:border-stone-800 dark:bg-stone-900">
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <a href="/" className="no-print font-medium text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100">
-            ← All Recipes
-          </a>
-          <span className="no-print text-stone-300 dark:text-stone-700">/</span>
-          <span className="rounded-full bg-stone-100 px-2.5 py-0.5 font-medium text-stone-700 dark:bg-stone-800 dark:text-stone-300">
-            {recipe.classification.difficulty}
-          </span>
-          {recipe.classification.course.map((c) => (
-            <span
-              key={c}
-              className="rounded-full bg-amber-100 px-2.5 py-0.5 font-medium text-amber-800 dark:bg-amber-950 dark:text-amber-300"
-            >
-              {c}
-            </span>
-          ))}
-          {recipe.classification.proteins.map((p) => (
-            <span
-              key={p}
-              className="rounded-full bg-rose-100 px-2.5 py-0.5 font-medium text-rose-800 dark:bg-rose-950 dark:text-rose-300"
-            >
-              {p}
-            </span>
-          ))}
-        </div>
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <a href="/" className="no-print font-medium text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100">
+                ← All Recipes
+              </a>
+              <span className="no-print text-stone-300 dark:text-stone-700">/</span>
+              <span className="rounded-full bg-stone-100 px-2.5 py-0.5 font-medium text-stone-700 dark:bg-stone-800 dark:text-stone-300">
+                {recipe.classification.difficulty}
+              </span>
+              {recipe.classification.course.map((c) => (
+                <span
+                  key={c}
+                  className="rounded-full bg-amber-100 px-2.5 py-0.5 font-medium text-amber-800 dark:bg-amber-950 dark:text-amber-300"
+                >
+                  {c}
+                </span>
+              ))}
+              {recipe.classification.proteins.map((p) => (
+                <span
+                  key={p}
+                  className="rounded-full bg-rose-100 px-2.5 py-0.5 font-medium text-rose-800 dark:bg-rose-950 dark:text-rose-300"
+                >
+                  {p}
+                </span>
+              ))}
+            </div>
 
-        <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-stone-900 sm:text-3xl dark:text-stone-100">
-          {recipe.title}
-        </h1>
-        <p className="mt-2 text-sm leading-relaxed text-stone-600 dark:text-stone-300">
-          {recipe.summary}
-        </p>
+            <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-stone-900 sm:text-3xl dark:text-stone-100">
+              {recipe.title}
+            </h1>
+            <p className="mt-2 text-sm leading-relaxed text-stone-600 dark:text-stone-300">
+              {recipe.summary}
+            </p>
 
-        <div className="mt-4 flex flex-wrap gap-1.5 text-xs text-stone-600 dark:text-stone-400">
-          {recipe.classification.equipment.map((eq) => (
-            <span key={eq} className="rounded-md border border-stone-200 px-2 py-0.5 dark:border-stone-700">
-              {eq}
-            </span>
-          ))}
-          {recipe.classification.methods.map((m) => (
-            <span key={m} className="rounded-md bg-stone-100 px-2 py-0.5 dark:bg-stone-800">
-              {m}
-            </span>
-          ))}
+            <div className="mt-4 flex flex-wrap gap-1.5 text-xs text-stone-600 dark:text-stone-400">
+              {recipe.classification.equipment.map((eq) => (
+                <span key={eq} className="rounded-md border border-stone-200 px-2 py-0.5 dark:border-stone-700">
+                  {eq}
+                </span>
+              ))}
+              {recipe.classification.methods.map((m) => (
+                <span key={m} className="rounded-md bg-stone-100 px-2 py-0.5 dark:bg-stone-800">
+                  {m}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {/* Dual Top-of-Recipe QR Codes (Recipe + Shopping List) */}
+          <div className="flex shrink-0 items-center gap-3 self-start">
+            <div className="flex flex-col items-center rounded-xl border border-stone-200 bg-stone-50 p-2 text-center dark:border-stone-700 dark:bg-stone-950">
+              {recipeQrDataUrl ? (
+                <img
+                  src={recipeQrDataUrl}
+                  alt={`QR code for ${recipe.title} recipe`}
+                  className="h-20 w-20 rounded bg-white p-0.5"
+                />
+              ) : (
+                <div className="flex h-20 w-20 items-center justify-center rounded bg-white text-[10px] text-stone-400">
+                  QR
+                </div>
+              )}
+              <span className="mt-1 text-[10px] font-bold uppercase tracking-wider text-stone-700 dark:text-stone-300">
+                Recipe QR
+              </span>
+            </div>
+
+            <a
+              href={shoppingListHref}
+              className="flex flex-col items-center rounded-xl border border-amber-200 bg-amber-50/60 p-2 text-center transition hover:border-amber-400 dark:border-amber-800 dark:bg-amber-950/30"
+              title="Open Shopping List for this recipe"
+            >
+              {shoppingQrDataUrl ? (
+                <img
+                  src={shoppingQrDataUrl}
+                  alt={`QR code for ${recipe.title} shopping list`}
+                  className="h-20 w-20 rounded bg-white p-0.5"
+                />
+              ) : (
+                <div className="flex h-20 w-20 items-center justify-center rounded bg-white text-[10px] text-stone-400">
+                  QR
+                </div>
+              )}
+              <span className="mt-1 text-[10px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                Shopping List QR
+              </span>
+            </a>
+          </div>
         </div>
 
         {/* Kitchen Toolbar */}
@@ -639,8 +879,16 @@ export default function RecipeView({ recipe }: Props) {
 
             <button
               type="button"
+              onClick={() => setUnitSystem((u) => (u === 'us' ? 'metric' : 'us'))}
+              className="ml-1 rounded-lg border border-stone-200 px-2.5 py-1 text-xs font-medium text-stone-700 hover:bg-stone-100 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800"
+            >
+              Units: {unitSystem === 'us' ? 'US' : 'Metric'}
+            </button>
+
+            <button
+              type="button"
               onClick={() => setAllSections(true)}
-              className="ml-2 rounded-lg border border-stone-200 px-2.5 py-1 text-xs font-medium text-stone-700 hover:bg-stone-100 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800"
+              className="rounded-lg border border-stone-200 px-2.5 py-1 text-xs font-medium text-stone-700 hover:bg-stone-100 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800"
             >
               Expand All
             </button>
@@ -654,6 +902,36 @@ export default function RecipeView({ recipe }: Props) {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setCookFlatIndex(0);
+                setCookMode(true);
+              }}
+              className="inline-flex items-center gap-1 rounded-lg bg-amber-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-amber-700"
+            >
+              <ChefHat className="h-3.5 w-3.5" />
+              Cook Mode
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowTimeline((v) => !v)}
+              className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
+                showTimeline
+                  ? 'border-amber-500 bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
+                  : 'border-stone-200 text-stone-700 hover:bg-stone-100 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800'
+              }`}
+            >
+              <CalendarClock className="h-3.5 w-3.5" />
+              Timeline
+            </button>
+            <a
+              href={shoppingListHref}
+              className="inline-flex items-center gap-1 rounded-lg border border-stone-200 px-2.5 py-1 text-xs font-medium text-stone-700 hover:bg-stone-100 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800"
+            >
+              <ShoppingCart className="h-3.5 w-3.5" />
+              Shopping List
+            </a>
             <button
               type="button"
               onClick={toggleWakeLock}
@@ -700,6 +978,43 @@ export default function RecipeView({ recipe }: Props) {
             </button>
           </div>
         </div>
+
+        {/* Reverse Cook Timeline Panel */}
+        {showTimeline && (
+          <div className="no-print mt-4 rounded-xl border border-amber-200 bg-amber-50/50 p-4 text-xs dark:border-amber-900 dark:bg-amber-950/20">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2 font-bold text-amber-900 dark:text-amber-200">
+                <CalendarClock className="h-4 w-4" />
+                Reverse Cook Timeline
+              </div>
+              <label className="flex items-center gap-2 font-medium text-stone-700 dark:text-stone-300">
+                Target Eat Time:
+                <input
+                  type="time"
+                  value={eatAtTime}
+                  onChange={(e) => setEatAtTime(e.target.value)}
+                  className="rounded-lg border border-amber-300 bg-white px-2 py-1 text-xs dark:border-amber-700 dark:bg-stone-900"
+                />
+              </label>
+            </div>
+            <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+              {reverseTimeline.map((item) => (
+                <div
+                  key={item.part}
+                  className="rounded-lg border border-amber-200/80 bg-white p-2.5 dark:border-amber-900/60 dark:bg-stone-900"
+                >
+                  <p className="font-bold text-amber-800 dark:text-amber-300">
+                    Start ~{item.startLabel}
+                  </p>
+                  <p className="mt-0.5 font-medium text-stone-800 dark:text-stone-200">
+                    Part {item.part}: {item.title}
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-stone-500">Est. {item.durationLabel}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Public Alterations Bar */}
         <div className="no-print mt-4 flex flex-col gap-3 rounded-xl border border-fuchsia-200/80 bg-fuchsia-50/40 p-3.5 dark:border-fuchsia-900/60 dark:bg-fuchsia-950/20">
@@ -774,9 +1089,24 @@ export default function RecipeView({ recipe }: Props) {
                 </span>
               </div>
               {activeAlteration && (
-                <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${activeAlteration.palette.pill}`}>
-                  Public &amp; Free ({activeAlteration.license})
-                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={!!triedVoted[activeAlteration.id]}
+                    onClick={() => markAlterationTried(activeAlteration.id)}
+                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition ${
+                      triedVoted[activeAlteration.id]
+                        ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+                        : 'border border-stone-300 bg-white text-stone-700 hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200'
+                    }`}
+                  >
+                    <ThumbsUp className="h-3 w-3" />
+                    Tried &amp; Worked ({triedCounts[activeAlteration.id] ?? activeAlteration.tried_count ?? 0})
+                  </button>
+                  <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${activeAlteration.palette.pill}`}>
+                    Public &amp; Free ({activeAlteration.license})
+                  </span>
+                </div>
               )}
             </div>
           )}
@@ -1117,7 +1447,7 @@ export default function RecipeView({ recipe }: Props) {
                             }
                           }
                         }
-                        const baseIngText = formatIngredientText(ing, scale);
+                        const baseIngText = formatIngredientText(ing, scale, unitSystem);
                         return (
                           <li key={ingKey}>
                             <label className="flex cursor-pointer items-start gap-2.5 text-sm">
@@ -1204,7 +1534,7 @@ export default function RecipeView({ recipe }: Props) {
                                         : 'text-stone-800 dark:text-stone-200'
                                   }`}
                                 >
-                                  {renderAlteredText(inst.text, stepMatches, activeAlterations.length > 1)}
+                                  {renderAlteredText(formatStepTextUnits(inst.text, unitSystem), stepMatches, activeAlterations.length > 1)}
                                 </span>
                                 {timer && (
                                   <button
@@ -1373,6 +1703,133 @@ export default function RecipeView({ recipe }: Props) {
           </section>
         )}
       </div>
+
+      {/* Full-Screen Step-by-Step Cook Mode */}
+      {cookMode && flatCookSteps[cookFlatIndex] && (() => {
+        const current = flatCookSteps[cookFlatIndex];
+        const timer = extractTimerSeconds(current.inst.text);
+        const stepMatches: MatchedAlteration[] = [];
+        for (const alt of activeAlterations) {
+          for (const c of alt.changes) {
+            if (
+              c.part === current.part.part &&
+              c.target_type === 'instruction' &&
+              c.index === current.idx
+            ) {
+              stepMatches.push({
+                change: c,
+                palette: alt.palette,
+                author: alt.author,
+                title: alt.title,
+              });
+            }
+          }
+        }
+
+        return (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Step-by-step Cook Mode"
+            className="no-print fixed inset-0 z-50 flex flex-col bg-stone-950 text-stone-100"
+          >
+            <div className="flex items-center justify-between border-b border-stone-800 px-5 py-4">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-amber-400">
+                  Part {current.part.part}: {current.part.title}
+                </p>
+                <p className="text-xs text-stone-400">
+                  Step {cookFlatIndex + 1} of {flatCookSteps.length} · {recipe.title}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCookMode(false)}
+                className="inline-flex items-center gap-1 rounded-lg border border-stone-700 px-3 py-1.5 text-xs font-semibold text-stone-200 hover:bg-stone-800"
+              >
+                <X className="h-4 w-4" />
+                Exit Cook Mode
+              </button>
+            </div>
+
+            <div className="mx-auto grid w-full max-w-5xl flex-1 grid-cols-1 gap-6 overflow-y-auto p-6 lg:grid-cols-[1.5fr_1fr] lg:items-center">
+              <div className="space-y-5">
+                <span className="inline-block rounded-full bg-amber-600/20 px-3 py-1 text-xs font-bold text-amber-300">
+                  Step {current.inst.step}
+                </span>
+                <p className="text-2xl font-bold leading-snug text-white sm:text-3xl">
+                  {renderAlteredText(
+                    formatStepTextUnits(current.inst.text, unitSystem),
+                    stepMatches,
+                    activeAlterations.length > 1,
+                  )}
+                </p>
+
+                <div className="flex flex-wrap items-center gap-3">
+                  {timer && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setActiveTimer({
+                          label: timer.label,
+                          remaining: timer.seconds,
+                          running: true,
+                        })
+                      }
+                      className="inline-flex items-center gap-2 rounded-xl bg-amber-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-amber-500"
+                    >
+                      <Clock className="h-4 w-4" />
+                      Start {timer.label} Timer
+                    </button>
+                  )}
+                  {activeTimer && (
+                    <span className="rounded-xl border border-amber-700 bg-amber-950/60 px-4 py-2.5 font-mono text-sm font-bold text-amber-200">
+                      {activeTimer.remaining === 0 ? 'DONE!' : formatClock(activeTimer.remaining)}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-stone-800 bg-stone-900 p-5">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-stone-400">
+                  Part {current.part.part} Ingredients ({scale}x)
+                </h3>
+                <ul className="mt-3 space-y-2 text-sm text-stone-200">
+                  {current.part.ingredients.map((ing, i) => (
+                    <li key={i} className="border-b border-stone-800/80 pb-1.5 last:border-none">
+                      {formatIngredientText(ing, scale, unitSystem)}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between border-t border-stone-800 px-5 py-4">
+              <button
+                type="button"
+                disabled={cookFlatIndex === 0}
+                onClick={() => setCookFlatIndex((i) => Math.max(0, i - 1))}
+                className="inline-flex items-center gap-2 rounded-xl border border-stone-700 px-5 py-3 text-sm font-semibold text-white hover:bg-stone-800 disabled:opacity-30"
+              >
+                <ChevronLeft className="h-4 w-4" />
+                Previous
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  cookFlatIndex < flatCookSteps.length - 1
+                    ? setCookFlatIndex((i) => i + 1)
+                    : setCookMode(false)
+                }
+                className="inline-flex items-center gap-2 rounded-xl bg-amber-600 px-6 py-3 text-sm font-bold text-white hover:bg-amber-500"
+              >
+                {cookFlatIndex < flatCookSteps.length - 1 ? 'Next Step' : 'Finish Cooking'}
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }

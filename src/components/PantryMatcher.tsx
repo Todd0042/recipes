@@ -9,6 +9,30 @@ interface Props {
 
 const BASIC_STAPLES = ['kosher salt', 'fine sea salt', 'black pepper', 'water', 'butter'];
 
+const SYNONYM_GROUPS: string[][] = [
+  ['heavy whipping cream', 'heavy cream', 'whipping cream'],
+  ['cabernet sauvignon', 'red wine', 'cabernet'],
+  ['eye of round', 'beef roast', 'lean beef'],
+  ['ribeye steaks', 'ribeye', 'steak'],
+  ['kosher salt', 'sea salt', 'fine sea salt', 'salt'],
+  ['fresh minced garlic', 'garlic', 'minced garlic'],
+  ['sliced onions', 'onion', 'onions'],
+  ['sliced mushrooms', 'mushrooms', 'cremini', 'button mushrooms'],
+  ['kikkoman original teriyaki marinade & sauce', 'teriyaki sauce', 'teriyaki'],
+  ['less sodium soy sauce', 'soy sauce', 'tamari'],
+  ['lea & perrins worcestershire sauce', 'worcestershire sauce', 'worcestershire'],
+  ['mizkan natural rice vinegar', 'rice vinegar', 'vinegar'],
+];
+
+const SWAP_HINTS: Record<string, string> = {
+  'cabernet sauvignon': 'Sub any dry red wine or beef broth + splash of vinegar',
+  'heavy whipping cream': 'Sub half-and-half + extra butter, or sour cream off-heat',
+  'mizkan natural rice vinegar': 'Sub apple cider vinegar or white wine vinegar',
+  'spiced rum': 'Sub dark rum + pinch of cinnamon/nutmeg',
+  'whiskey': 'Sub bourbon, brandy, or extra beef stock',
+  'ground mustard': 'Sub 1 tsp Dijon mustard per 1/3 tsp ground',
+};
+
 function normalize(str: string): string {
   return str
     .toLowerCase()
@@ -18,14 +42,32 @@ function normalize(str: string): string {
     .trim();
 }
 
+function getSwapHint(ingredient: string): string | null {
+  const norm = normalize(ingredient);
+  for (const [key, hint] of Object.entries(SWAP_HINTS)) {
+    if (norm.includes(key) || key.includes(norm)) return hint;
+  }
+  return null;
+}
+
 function ingredientMatches(pantryItems: string[], recipeIngredient: string): boolean {
   const target = normalize(recipeIngredient);
   if (!target) return false;
 
+  const targetSynonyms = new Set<string>([target]);
+  for (const group of SYNONYM_GROUPS) {
+    if (group.some((g) => target.includes(g) || g.includes(target))) {
+      for (const g of group) targetSynonyms.add(g);
+    }
+  }
+
   return pantryItems.some((item) => {
     const token = normalize(item);
     if (!token) return false;
-    return target.includes(token) || token.includes(target);
+    for (const syn of targetSynonyms) {
+      if (syn.includes(token) || token.includes(syn)) return true;
+    }
+    return false;
   });
 }
 
@@ -269,9 +311,27 @@ export default function PantryMatcher({ recipes, allKnownIngredients }: Props) {
           <p className="font-semibold text-stone-800 dark:text-stone-200">
             Missing ({entry.missing.length})
           </p>
-          <p className="mt-1 text-stone-600 dark:text-stone-300">
-            {entry.missing.length > 0 ? entry.missing.join(', ') : 'Nothing missing — ready to cook!'}
-          </p>
+          {entry.missing.length > 0 ? (
+            <ul className="mt-1 space-y-1 text-stone-600 dark:text-stone-300">
+              {entry.missing.map((m) => {
+                const swap = getSwapHint(m);
+                return (
+                  <li key={m}>
+                    <span>{m}</span>
+                    {swap && (
+                      <span className="ml-1.5 text-[11px] text-amber-700 dark:text-amber-400">
+                        ({swap})
+                      </span>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="mt-1 text-stone-600 dark:text-stone-300">
+              Nothing missing — ready to cook!
+            </p>
+          )}
         </div>
       </div>
     </article>
@@ -461,9 +521,34 @@ export default function PantryMatcher({ recipes, allKnownIngredients }: Props) {
                   <Sparkles className="h-3.5 w-3.5" />
                   {scanning ? 'Scanning locally...' : 'Detect Ingredients'}
                 </button>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    setScanError(null);
+                    setScanStatus('Testing local Vision LLM connection...');
+                    try {
+                      const modelsUrl = endpoint.replace(/\/chat\/completions\/?$/, '/models');
+                      const r = await fetch(modelsUrl);
+                      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                      setScanStatus('Connected to local endpoint!');
+                    } catch (err) {
+                      setScanStatus(null);
+                      setScanError(
+                        `Connection failed (${err instanceof Error ? err.message : 'CORS/offline'}). Start Ollama with: OLLAMA_ORIGINS="https://openkitchen.todd0042.dev" ollama serve`,
+                      );
+                    }
+                  }}
+                  className="rounded-lg border border-stone-300 bg-white px-3 py-2 font-medium text-stone-700 hover:bg-stone-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200"
+                >
+                  Test Connection
+                </button>
                 {scanStatus && <span className="text-emerald-700 dark:text-emerald-400">{scanStatus}</span>}
                 {scanError && <span className="text-rose-600 dark:text-rose-400">{scanError}</span>}
               </div>
+              <p className="text-[11px] text-stone-500 dark:text-stone-400">
+                Tip for Ollama from <code>openkitchen.todd0042.dev</code>: run{' '}
+                <code>OLLAMA_ORIGINS=&quot;https://openkitchen.todd0042.dev&quot; ollama serve</code> so your browser can reach <code>127.0.0.1:11434</code>.
+              </p>
             </div>
           )}
         </div>
