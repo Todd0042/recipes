@@ -10,6 +10,7 @@ Build a fast, public-first recipe web application backed directly by structured 
 - **No dark patterns or popups:** No newsletter modals, cookie-consent banners (zero tracking cookies used), or ad clutter.
 - **Recipe-first layout:** No multi-paragraph SEO life stories before ingredients—every page opens straight into the title, metadata summary, ingredients, and instructions.
 - **Open & portable data:** Recipes live as clean, structured `.json` files under `recipes/`, so the collection is directly machine-readable, collapsible in any editor or UI, and easy to validate, fork, or consume by any tool.
+- **Public Cloudflare hosting:** Hosted on Cloudflare Pages at `<subdomain>.todd0042.dev` (subdomain TBD — e.g., `recipes.todd0042.dev`, `kitchen.todd0042.dev`, `pantry.todd0042.dev`, `skillet.todd0042.dev`).
 
 ---
 
@@ -50,6 +51,7 @@ Every recipe `.json` file follows a clean nested structure validated at build ti
 | `classification.multi_part` | `boolean` | Flags multi-component meals (e.g., main + sauce + garnish) |
 | `classification.has_experiment_notes` | `boolean` | Flags recipes that include a `things_to_try_next_time` log |
 | `parts[]` | `object[]` | Collapsible recipe components with structured `ingredients[]` (`raw`, `quantity`, `unit`, `item`, `note`) and `instructions[]` (`step`, `text`, `important`, `feeds_part`) |
+| `waste_nothing[]` *(optional)* | `object[]` | Inter-part & cross-recipe leftover bridges (`after_part`, `next_part`, `leftover_item`, `headline`, `action`, `reusable_in_recipes[]`) rendered as a prominent **"WASTE NOTHING"** banner between parts |
 | `plating` | `object` | Collapsible plating layout (`center`, `sides[]`) |
 | `things_to_try_next_time` | `object` | Collapsible list of iterative cooking notes (`{ category, note }`) |
 
@@ -97,10 +99,23 @@ Users can switch between **Card Grid** view and **Sortable Data Table** view:
 
 ---
 
-## 4. Recipe Page & Kitchen UX
+## 4. Layout, Navigation & Kitchen UX
 
+### Site Organization (3 Primary Views)
+1. **Browse Recipes (`/`):**
+   - Full-text search bar, sort selector, and `Card Grid` / `Sortable Table` view toggle.
+   - Collapsible filter sidebar (drawer on mobile) with live counts and URL query-param sync.
+2. **What's On Hand (`/pantry`):**
+   - Ingredient-first finder: enter or tap ingredients currently in your kitchen (plus one-click common staples like salt, pepper, butter, garlic, onion).
+   - **Optional Local Vision LLM Photo Scan (Phase 5):** Three optional image dropzones—**Fridge**, **Spice Pantry**, and **Sauce Pantry**—that send photos strictly to a local Vision LLM endpoint configured by the user (e.g., local Ollama `http://127.0.0.1:11434/v1`) and populate editable ingredient chips. No photos are uploaded to Cloudflare or any remote third-party service.
+   - **Match Ranking:** Groups recipes into **Ready to Cook (100% match)**, **Almost There (missing 1–2 items, showing exact missing ingredients)**, and **Partial Match (sorted by match %)**.
+3. **Waste Nothing (`/waste-nothing`):**
+   - Dedicated index of leftover/byproduct ideas across all recipes (e.g., *Leftover Jerky Marinade → Whiskey-Mushroom Cream Sauce*, *Strained Pineapple Juice*, *Trimmed Beef Fat → Tallow*) so nothing gets thrown away.
+
+### Recipe Page & Kitchen UX
 Designed specifically to stay usable on a phone or tablet next to a hot stove:
-- **Collapsible Multi-Part Layout:** Multi-part recipes (like a jerky + sauce + steak + garnish dinner) render a sticky section jump-bar, **Expand All / Collapse All** controls, and independently collapsible cards for each part, plating guide, and `things_to_try_next_time` notes (honoring `ui.default_expanded` while persisting user collapse preferences in `localStorage`). Cross-part dependencies (e.g., `feeds_part` / `from_part` for saving leftover marinade) are highlighted cleanly.
+- **Collapsible Multi-Part Layout:** Multi-part recipes (like a jerky + sauce + steak + garnish dinner) render a sticky section jump-bar, **Expand All / Collapse All** controls, and independently collapsible cards for each part, plating guide, and `things_to_try_next_time` notes (honoring `ui.default_expanded` while persisting user collapse preferences in `localStorage`).
+- **Prominent "WASTE NOTHING" Interstitial Banners:** Between one part and the next (e.g., between Part 1 Jerky and Part 2/3), a bold, high-contrast **WASTE NOTHING** header block calls out every usable leftover bit from the preceding part (such as leftover marinade, trimmed fat, or strained juice), explains how to prep/use it safely in the upcoming part, and links to any standalone recipes that reuse it.
 - **Interactive Checkboxes (Local Only):** Tap ingredients as you gather/measure them and tap steps as you complete them (persisted per slug in `localStorage`, no account required).
 - **Keep Screen On:** Optional toggle using the browser Screen Wake Lock API so tablets/phones do not sleep mid-cook.
 - **Scale Servings (`0.5x`, `1x`, `2x`, custom):** Uses structured `quantity` and `unit` fields directly in each ingredient object—zero fragile regex guessing.
@@ -125,8 +140,11 @@ Designed specifically to stay usable on a phone or tablet next to a hot stove:
     - `/recipes-full.json` (open public JSON dump of the whole collection).
     - `/feed.xml` (RSS/Atom feed of newly added/updated recipes).
 - **Hosting & CI/CD:**
-  - **GitHub Pages** or **Cloudflare Pages** (free, unlimited public bandwidth, HTTPS, zero server upkeep).
-  - GitHub Actions workflow validates JSON schemas on every commit/PR and auto-deploys the static bundle on push to `main`.
+  - **Cloudflare Pages** (`<subdomain>.todd0042.dev`) — free unlimited static bandwidth, edge caching, automatic HTTPS, zero server upkeep, and zero gatekeeping.
+  - GitHub Actions workflow validates JSON schemas on every commit/PR and deploys to Cloudflare Pages on push to `main`.
+- **Local Vision LLM Architecture (Optional Client-Side Integration):**
+  - The public site remains 100% static; the "Scan Fridge / Spices / Sauces" tool lives as an optional browser-side connector where the user points to their own local OpenAI-compatible or Ollama Vision endpoint (`http://127.0.0.1:11434/v1`) and selects a multimodal model.
+  - Images are compressed/resized client-side before sending to the local Vision LLM, which returns structured JSON ingredient guesses (`fridge[]`, `spices[]`, `sauces[]`) that merge into the **What's On Hand** matcher for review.
 - **Privacy & Performance:**
   - Zero third-party trackers, zero ad networks, zero external font/script bloat.
   - Accessible keyboard navigation, high-contrast light and dark themes, and mobile-first touch targets.
@@ -142,9 +160,13 @@ Designed specifically to stay usable on a phone or tablet next to a hot stove:
    - Scaffold Astro + TypeScript + Tailwind project.
    - Implement Zod validation (`recipe.schema.json`) for `recipes/*.json` and generate `/recipes-index.json`.
    - Build the main browse view with full-text search, multi-facet include/exclude filters, URL query-param sync, and Grid + Sortable Table views.
-3. **Phase 3 — Kitchen-Ready Recipe View & Exports**
-   - Render collapsible multi-part recipes with Expand/Collapse All, jump navigation, ingredient/step checkboxes, serving scaler, Wake Lock toggle, inline timers, and print CSS.
-   - Add raw `.json` download, `/recipes-full.json`, and `/feed.xml`.
-4. **Phase 4 — Public Deployment & Automation**
-   - Configure GitHub Actions for schema checks + automated deployment to GitHub Pages / Cloudflare Pages.
+3. **Phase 3 — Kitchen-Ready Recipe View, "Waste Nothing" Bridges & Exports**
+   - Render collapsible multi-part recipes with Expand/Collapse All, jump navigation, prominent **WASTE NOTHING** inter-part banners, ingredient/step checkboxes, serving scaler, Wake Lock toggle, inline timers, and print CSS.
+   - Build the `/waste-nothing` leftover index, raw `.json` download, `/recipes-full.json`, and `/feed.xml`.
+4. **Phase 4 — "What's On Hand" Pantry Matcher & Cloudflare Deployment**
+   - Build the `/pantry` ingredient-matching engine (100% match / missing 1–2 / partial match %, normalized ingredient synonyms).
+   - Configure Cloudflare Pages deployment to `<subdomain>.todd0042.dev` and GitHub Actions schema checks.
    - Verify Lighthouse accessibility/performance scores and mobile usability.
+5. **Phase 5 — Optional Local Vision LLM Pantry Scanner**
+   - Add optional Fridge, Spice Pantry, and Sauce Pantry photo uploaders on `/pantry` connected to a configurable local Vision LLM endpoint (e.g., Ollama on `127.0.0.1:11434/v1`).
+   - Parse detected ingredients into editable chips with confidence indicators before running recipe matching.
