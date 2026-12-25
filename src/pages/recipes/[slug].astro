@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import RecipeView from '../../components/RecipeView';
+import { loadAllRecipes } from '../../lib/recipes';
+import type { Recipe } from '../../lib/recipe-schema';
+
+export function getStaticPaths() {
+  const recipes = loadAllRecipes();
+  return recipes.map((recipe) => ({
+    params: { slug: recipe.slug },
+    props: { recipe },
+  }));
+}
+
+interface Props {
+  recipe: Recipe;
+}
+
+const { recipe } = Astro.props;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Recipe',
+  name: recipe.title,
+  description: recipe.summary,
+  datePublished: recipe.date_added,
+  recipeCategory: recipe.classification.course.join(', '),
+  keywords: [
+    ...recipe.classification.proteins,
+    ...recipe.classification.key_ingredients,
+    ...recipe.classification.methods,
+  ].join(', '),
+  recipeIngredient: recipe.parts.flatMap((p) => p.ingredients.map((i) => i.raw)),
+  recipeInstructions: recipe.parts.flatMap((p) =>
+    p.instructions.map((s) => ({
+      '@type': 'HowToStep',
+      name: `${p.title} - Step ${s.step}`,
+      text: s.text,
+    })),
+  ),
+};
+---
+
+<BaseLayout
+  title={`${recipe.title} — OpenKitchen`}
+  description={recipe.summary}
+  activeNav="recipe"
+  jsonLd={jsonLd}
+>
+  <RecipeView client:load recipe={recipe} />
+</BaseLayout>

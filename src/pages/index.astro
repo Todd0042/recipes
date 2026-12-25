@@ -1,0 +1,13 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import RecipeExplorer from '../components/RecipeExplorer';
+import { buildRecipeIndexEntry, collectFacetCounts, loadAllRecipes } from '../lib/recipes';
+
+const recipes = loadAllRecipes();
+const indexEntries = recipes.map(buildRecipeIndexEntry);
+const facets = collectFacetCounts(indexEntries);
+---
+
+<BaseLayout title="OpenKitchen — Public Recipes" activeNav="browse">
+  <RecipeExplorer client:load recipes={indexEntries} facets={facets} />
+</BaseLayout>

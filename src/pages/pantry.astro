@@ -1,0 +1,15 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PantryMatcher from '../components/PantryMatcher';
+import { buildRecipeIndexEntry, loadAllRecipes } from '../lib/recipes';
+
+const recipes = loadAllRecipes();
+const indexEntries = recipes.map(buildRecipeIndexEntry);
+const allKnownIngredients = Array.from(
+  new Set(indexEntries.flatMap((r) => r.match_ingredients)),
+).sort((a, b) => a.localeCompare(b));
+---
+
+<BaseLayout title="What's On Hand — OpenKitchen" activeNav="pantry">
+  <PantryMatcher client:load recipes={indexEntries} allKnownIngredients={allKnownIngredients} />
+</BaseLayout>
