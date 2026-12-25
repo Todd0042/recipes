@@ -103,6 +103,13 @@ export function buildRecipeIndexEntry(recipe: Recipe): RecipeIndexEntry {
     }
   }
 
+  if (recipe.footnotes) {
+    searchChunks.push(recipe.footnotes.title);
+    for (const fn of recipe.footnotes.notes) {
+      searchChunks.push(fn.label, fn.text);
+    }
+  }
+
   return {
     slug: recipe.slug,
     title: recipe.title,

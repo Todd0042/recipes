@@ -114,6 +114,19 @@ export const submissionRightsSchema = z.object({
 
 export const FORBIDDEN_IP_REGEX = /(\u00a9|\u00ae|\u2122|\(c\)|\(r\)|\(tm\)|all rights reserved)/i;
 
+export const footnotesSchema = z.object({
+  title: z.string().min(1),
+  ui: uiHintSchema.default({ collapsible: true, default_expanded: true }),
+  notes: z
+    .array(
+      z.object({
+        label: z.string().min(1),
+        text: z.string().min(1),
+      }),
+    )
+    .min(1),
+});
+
 export const recipeSchema = z.object({
   schema_version: z.string().min(1),
   slug: z.string().regex(/^[a-z0-9-]+$/, 'Slug must be lowercase alphanumeric with hyphens'),
@@ -129,6 +142,7 @@ export const recipeSchema = z.object({
   parts: z.array(recipePartSchema).min(1),
   plating: platingSchema.optional(),
   things_to_try_next_time: thingsToTrySchema.optional(),
+  footnotes: footnotesSchema.optional(),
   alterations: z.array(recipeAlterationSchema).default([]),
 });
 

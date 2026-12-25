@@ -325,6 +325,9 @@ export default function RecipeView({ recipe }: Props) {
     if (recipe.things_to_try_next_time) {
       init['next-time'] = recipe.things_to_try_next_time.ui.default_expanded;
     }
+    if (recipe.footnotes) {
+      init['footnotes'] = recipe.footnotes.ui.default_expanded;
+    }
     return init;
   });
 
@@ -1699,6 +1702,50 @@ export default function RecipeView({ recipe }: Props) {
                   </li>
                 ))}
               </ul>
+            </div>
+          </section>
+        )}
+
+        {/* Footnotes */}
+        {recipe.footnotes && (
+          <section
+            id="footnotes"
+            className="scroll-mt-20 overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-xs dark:border-stone-800 dark:bg-stone-900"
+          >
+            <button
+              type="button"
+              onClick={() => toggleSection('footnotes')}
+              aria-expanded={expandedSections['footnotes'] ?? true}
+              className="flex w-full items-center justify-between bg-stone-50/80 px-5 py-4 text-left hover:bg-stone-100/80 dark:bg-stone-950/60 dark:hover:bg-stone-800/60"
+            >
+              <div className="flex items-center gap-2">
+                <h2 className="text-base font-bold text-stone-900 sm:text-lg dark:text-stone-100">
+                  {recipe.footnotes.title}
+                </h2>
+                <span className="text-xs text-stone-500 dark:text-stone-400">
+                  ({recipe.footnotes.notes.length} footnotes)
+                </span>
+              </div>
+              <span className="no-print text-stone-400">
+                {expandedSections['footnotes'] ? (
+                  <ChevronDown className="h-5 w-5" />
+                ) : (
+                  <ChevronRight className="h-5 w-5" />
+                )}
+              </span>
+            </button>
+            <div className={`${expandedSections['footnotes'] ? 'block' : 'hidden'} print-expand border-t border-stone-200 px-5 py-4 text-sm dark:border-stone-800`}>
+              <ol className="space-y-2.5 text-stone-700 dark:text-stone-300">
+                {recipe.footnotes.notes.map((fn, idx) => (
+                  <li key={idx}>
+                    <span className="mr-1.5 font-mono text-xs font-bold text-stone-500 dark:text-stone-400">
+                      [{idx + 1}]
+                    </span>
+                    <strong className="text-stone-900 dark:text-stone-100">{fn.label}:</strong>{' '}
+                    {fn.text}
+                  </li>
+                ))}
+              </ol>
             </div>
           </section>
         )}

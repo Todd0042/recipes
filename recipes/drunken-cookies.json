@@ -1,0 +1,243 @@
+{
+  "schema_version": "1.0",
+  "slug": "drunken-cookies",
+  "title": "Drunken Cookies",
+  "summary": "A thick, chewy half-Crisco chocolate chip cookie evolved over ~15 late-night edits—loaded with dark brown sugar, heavy vanilla, whiskey or spiced rum, extra salt, and sweet/crunchy mix-ins.",
+  "date_added": "2026-12-25",
+  "submission": {
+    "author": "Todd",
+    "agreed_open_free": true,
+    "no_copyright_trademark": true,
+    "license": "CC0-1.0"
+  },
+  "classification": {
+    "course": [
+      "Dessert",
+      "Snack"
+    ],
+    "proteins": [],
+    "key_ingredients": [
+      "Butter",
+      "Crisco Shortening",
+      "Dark Brown Sugar",
+      "White Sugar",
+      "Vanilla Extract",
+      "Whiskey / Spiced Rum",
+      "All-Purpose Flour",
+      "Baking Soda",
+      "Salt",
+      "Chocolate Chips",
+      "Sweet & Crunchy Mix-ins"
+    ],
+    "equipment": [
+      "Mixing Bowl / Mixer",
+      "Baking Sheet",
+      "Oven"
+    ],
+    "methods": [
+      "Creaming",
+      "Folding",
+      "Baking"
+    ],
+    "flavor_profile": [
+      "Sweet & Salty",
+      "Boozy",
+      "Rich",
+      "Chewy & Crunchy"
+    ],
+    "difficulty": "Easy",
+    "multi_part": false,
+    "has_experiment_notes": true
+  },
+  "parts": [
+    {
+      "part": 1,
+      "id": "drunken-cookies-dough",
+      "title": "Drunken Cookies",
+      "ui": {
+        "collapsible": true,
+        "default_expanded": true
+      },
+      "ingredients": [
+        {
+          "raw": "1/2 cup butter, softened",
+          "quantity": 0.5,
+          "unit": "cup",
+          "item": "Butter",
+          "note": "softened"
+        },
+        {
+          "raw": "1/2 cup Crisco shortening",
+          "quantity": 0.5,
+          "unit": "cup",
+          "item": "Crisco shortening"
+        },
+        {
+          "raw": "1 cup packed dark brown sugar",
+          "quantity": 1,
+          "unit": "cup",
+          "item": "Dark brown sugar",
+          "note": "packed"
+        },
+        {
+          "raw": "1/2 cup white granulated sugar",
+          "quantity": 0.5,
+          "unit": "cup",
+          "item": "White granulated sugar"
+        },
+        {
+          "raw": "2 large eggs",
+          "quantity": 2,
+          "item": "Large eggs"
+        },
+        {
+          "raw": "2–3 tbsp vanilla extract",
+          "quantity": 2.5,
+          "unit": "tbsp",
+          "item": "Vanilla extract",
+          "note": "2–3 tbsp"
+        },
+        {
+          "raw": "2–3 tbsp whiskey, bourbon, or spiced rum",
+          "quantity": 2.5,
+          "unit": "tbsp",
+          "item": "Whiskey, bourbon, or spiced rum",
+          "note": "2–3 tbsp"
+        },
+        {
+          "raw": "2 1/2 cups all-purpose flour",
+          "quantity": 2.5,
+          "unit": "cups",
+          "item": "All-purpose flour"
+        },
+        {
+          "raw": "1 1/4 tsp baking soda",
+          "quantity": 1.25,
+          "unit": "tsp",
+          "item": "Baking soda"
+        },
+        {
+          "raw": "1 1/2 tsp salt",
+          "quantity": 1.5,
+          "unit": "tsp",
+          "item": "Salt"
+        },
+        {
+          "raw": "2 cups semi-sweet chocolate chips",
+          "quantity": 2,
+          "unit": "cups",
+          "item": "Semi-sweet chocolate chips"
+        },
+        {
+          "raw": "Any sweet and/or crunchy treats, either small or broken into small pieces",
+          "item": "Any sweet and/or crunchy treats, either small or broken into small pieces"
+        }
+      ],
+      "instructions": [
+        {
+          "step": 1,
+          "text": "Cream softened butter, Crisco shortening, dark brown sugar, and white sugar together until fluffy."
+        },
+        {
+          "step": 2,
+          "text": "Beat in eggs, vanilla extract, and whiskey/bourbon/spiced rum until combined."
+        },
+        {
+          "step": 3,
+          "text": "Whisk all-purpose flour, baking soda, and salt together, then fold into the wet mixture."
+        },
+        {
+          "step": 4,
+          "text": "Fold in semi-sweet chocolate chips and your sweet and/or crunchy treats."
+        },
+        {
+          "step": 5,
+          "text": "Bake at 350°F–375°F for 9–11 minutes until edges set while centers stay soft."
+        }
+      ]
+    }
+  ],
+  "things_to_try_next_time": {
+    "ui": {
+      "collapsible": true,
+      "default_expanded": false
+    },
+    "notes": [
+      {
+        "category": "Espresso Punch",
+        "note": "Add 1–2 tsp instant coffee or espresso powder to deepen the chocolate and brown sugar."
+      },
+      {
+        "category": "Warm Spice",
+        "note": "Add 1 tsp cinnamon plus a pinch of nutmeg or cloves."
+      },
+      {
+        "category": "Heat",
+        "note": "Add a pinch of cayenne pepper for a slow burn behind the chocolate and booze."
+      },
+      {
+        "category": "Savory / Umami Twist",
+        "note": "Stir in a splash of Worcestershire sauce, soy sauce, or 2–3 tbsp peanut butter."
+      }
+    ]
+  },
+  "footnotes": {
+    "title": "Not Drunk Yet Alterations",
+    "ui": {
+      "collapsible": true,
+      "default_expanded": true
+    },
+    "notes": [
+      {
+        "label": "Salt & Baking Soda Balance",
+        "text": "Cutting extra baking soda to 1 1/4 tsp removes the soapy/metallic bite, and 1 1/2 tsp salt lands in heavily salted bakery cookie territory rather than a salt lick."
+      },
+      {
+        "label": "Watch Salty Mix-ins",
+        "text": "Sweet or unsalted crunchy mix-ins (toffee, caramel bits, M&Ms, crushed graham crackers) work well sober. Adding salted pretzels or potato chips on top of 1 1/2 tsp salt nudges it back toward too salty when sober."
+      },
+      {
+        "label": "Dial Back Vanilla & Booze",
+        "text": "At 2–3 tbsp vanilla extract and 2–3 tbsp whiskey/rum, a sober palate still picks up a sharp, slightly medicinal alcohol edge. Dropping closer to 1–1 1/2 tbsp vanilla and 1–2 tbsp spiced rum or bourbon makes them genuinely snackable sober while keeping the warm aroma."
+      }
+    ]
+  },
+  "alterations": [
+    {
+      "id": "not-drunk-yet-alterations",
+      "title": "Not Drunk Yet Alterations",
+      "author": "Todd",
+      "created_at": "2026-12-25",
+      "color": "sky",
+      "tried_count": 0,
+      "agreed_public_free": true,
+      "license": "CC0-1.0",
+      "changes": [
+        {
+          "part": 1,
+          "target_type": "ingredient",
+          "index": 5,
+          "find": "2–3 tbsp vanilla extract",
+          "replacement": "1–1 1/2 tbsp vanilla extract",
+          "note": "Removes sharp medicinal edge for sober palates"
+        },
+        {
+          "part": 1,
+          "target_type": "ingredient",
+          "index": 6,
+          "find": "2–3 tbsp whiskey, bourbon, or spiced rum",
+          "replacement": "1–2 tbsp spiced rum or bourbon",
+          "note": "Keeps warm aroma with less harsh booze bite"
+        },
+        {
+          "part": 1,
+          "target_type": "ingredient",
+          "index": 11,
+          "find": "Any sweet and/or crunchy treats, either small or broken into small pieces",
+          "replacement": "Sweet or unsalted crunchy treats (toffee, caramel bits, M&Ms, crushed graham crackers)",
+          "note": "Avoid salted pretzels/chips on top of 1 1/2 tsp salt when sober"
+        }
+      ]
+    }
+  ]
+}
