@@ -682,26 +682,26 @@ export default function RecipeExplorer({ recipes, facets }: Props) {
               {filteredAndSorted.map((recipe) => (
                 <article
                   key={recipe.slug}
-                  className="group flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-5 shadow-xs transition hover:border-amber-400 dark:border-stone-800 dark:bg-stone-900 dark:hover:border-amber-500/60"
+                  className="group flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-5 transition hover:border-stone-400 dark:border-stone-800 dark:bg-stone-900/70 dark:hover:border-stone-600"
                 >
                   <div>
-                    <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-medium">
-                      <span className="rounded-full bg-stone-100 px-2.5 py-0.5 text-stone-700 dark:bg-stone-800 dark:text-stone-300">
+                    <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-stone-600 dark:text-stone-400">
+                      <span className="rounded-md border border-stone-200 px-2 py-0.5 dark:border-stone-800">
                         {recipe.classification.difficulty}
                       </span>
                       {recipe.classification.multi_part && (
-                        <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                        <span className="rounded-md border border-stone-200 px-2 py-0.5 dark:border-stone-800">
                           {recipe.part_count} Parts
                         </span>
                       )}
                       {recipe.waste_nothing_count > 0 && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+                        <span className="inline-flex items-center gap-1 rounded-md border border-emerald-300/60 px-2 py-0.5 text-emerald-700 dark:border-emerald-800/70 dark:text-emerald-400">
                           <Recycle className="h-3 w-3" />
                           Waste Nothing
                         </span>
                       )}
                       {recipe.classification.has_experiment_notes && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-sky-100 px-2.5 py-0.5 text-sky-800 dark:bg-sky-950 dark:text-sky-300">
+                        <span className="inline-flex items-center gap-1 rounded-md border border-stone-200 px-2 py-0.5 dark:border-stone-800">
                           <Sparkles className="h-3 w-3" />
                           Next-Time Notes
                         </span>
@@ -722,7 +722,7 @@ export default function RecipeExplorer({ recipes, facets }: Props) {
                       {recipe.classification.proteins.map((p) => (
                         <span
                           key={p}
-                          className="rounded-md bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-800 dark:bg-rose-950/60 dark:text-rose-300"
+                          className="rounded-md bg-stone-100 px-2 py-0.5 text-[11px] font-medium text-stone-700 dark:bg-stone-800 dark:text-stone-300"
                         >
                           {p}
                         </span>
@@ -730,7 +730,7 @@ export default function RecipeExplorer({ recipes, facets }: Props) {
                       {recipe.classification.equipment.slice(0, 3).map((eq) => (
                         <span
                           key={eq}
-                          className="rounded-md bg-stone-100 px-2 py-0.5 text-[11px] text-stone-600 dark:bg-stone-800 dark:text-stone-300"
+                          className="rounded-md bg-stone-100 px-2 py-0.5 text-[11px] text-stone-600 dark:bg-stone-800/80 dark:text-stone-400"
                         >
                           {eq}
                         </span>

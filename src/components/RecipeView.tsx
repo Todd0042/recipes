@@ -774,13 +774,13 @@ export default function RecipeView({ recipe }: Props) {
                 ← All Recipes
               </a>
               <span className="no-print text-stone-300 dark:text-stone-700">/</span>
-              <span className="rounded-full bg-stone-100 px-2.5 py-0.5 font-medium text-stone-700 dark:bg-stone-800 dark:text-stone-300">
+              <span className="rounded-md border border-stone-200 px-2 py-0.5 font-medium text-stone-700 dark:border-stone-800 dark:text-stone-300">
                 {recipe.classification.difficulty}
               </span>
               {recipe.classification.course.map((c) => (
                 <span
                   key={c}
-                  className="rounded-full bg-amber-100 px-2.5 py-0.5 font-medium text-amber-800 dark:bg-amber-950 dark:text-amber-300"
+                  className="rounded-md bg-stone-100 px-2 py-0.5 font-medium text-stone-700 dark:bg-stone-800 dark:text-stone-300"
                 >
                   {c}
                 </span>
@@ -788,7 +788,7 @@ export default function RecipeView({ recipe }: Props) {
               {recipe.classification.proteins.map((p) => (
                 <span
                   key={p}
-                  className="rounded-full bg-rose-100 px-2.5 py-0.5 font-medium text-rose-800 dark:bg-rose-950 dark:text-rose-300"
+                  className="rounded-md bg-stone-100 px-2 py-0.5 font-medium text-stone-700 dark:bg-stone-800 dark:text-stone-300"
                 >
                   {p}
                 </span>
@@ -837,7 +837,7 @@ export default function RecipeView({ recipe }: Props) {
 
             <a
               href={shoppingListHref}
-              className="flex flex-col items-center rounded-xl border border-amber-200 bg-amber-50/60 p-2 text-center transition hover:border-amber-400 dark:border-amber-800 dark:bg-amber-950/30"
+              className="flex flex-col items-center rounded-xl border border-stone-200 bg-stone-50 p-2 text-center transition hover:border-stone-400 dark:border-stone-700 dark:bg-stone-950 dark:hover:border-stone-500"
               title="Open Shopping List for this recipe"
             >
               {shoppingQrDataUrl ? (
@@ -851,7 +851,7 @@ export default function RecipeView({ recipe }: Props) {
                   QR
                 </div>
               )}
-              <span className="mt-1 text-[10px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+              <span className="mt-1 text-[10px] font-bold uppercase tracking-wider text-stone-700 dark:text-stone-300">
                 Shopping List QR
               </span>
             </a>
@@ -1017,12 +1017,12 @@ export default function RecipeView({ recipe }: Props) {
         )}
 
         {/* Public Alterations Bar */}
-        <div className="no-print mt-4 flex flex-col gap-3 rounded-xl border border-fuchsia-200/80 bg-fuchsia-50/40 p-3.5 dark:border-fuchsia-900/60 dark:bg-fuchsia-950/20">
+        <div className="no-print mt-4 flex flex-col gap-3 rounded-xl border border-stone-200 bg-stone-50/70 p-3.5 dark:border-stone-800 dark:bg-stone-950/60">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
               <label
                 htmlFor="alterations-select"
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-fuchsia-900 dark:text-fuchsia-200"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-800 dark:text-stone-200"
               >
                 <GitBranch className="h-3.5 w-3.5" />
                 Personal Alterations:
@@ -1031,7 +1031,7 @@ export default function RecipeView({ recipe }: Props) {
                 id="alterations-select"
                 value={selectedAlterationId}
                 onChange={(e) => setSelectedAlterationId(e.target.value)}
-                className="rounded-lg border border-fuchsia-200 bg-white px-2.5 py-1.5 text-xs font-medium text-stone-800 dark:border-fuchsia-800 dark:bg-stone-900 dark:text-stone-100"
+                className="rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-xs font-medium text-stone-800 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100"
               >
                 <option value="base">Original Recipe (No Alterations)</option>
                 {allAlterations.length > 1 && (
@@ -1064,7 +1064,7 @@ export default function RecipeView({ recipe }: Props) {
                   setSubmitStatus(null);
                   setShowAlterModal((v) => !v);
                 }}
-                className="inline-flex items-center gap-1 rounded-lg bg-fuchsia-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-fuchsia-800 dark:bg-fuchsia-600 dark:hover:bg-fuchsia-500"
+                className="inline-flex items-center gap-1 rounded-lg bg-stone-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-stone-800 dark:bg-stone-100 dark:text-stone-950 dark:hover:bg-stone-200"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Add Alteration

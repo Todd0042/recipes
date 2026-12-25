@@ -154,7 +154,7 @@ Designed specifically to stay usable on a phone or tablet next to a hot stove:
   - Images are compressed/resized client-side before sending to the local Vision LLM, which returns structured JSON ingredient guesses (`fridge[]`, `spices[]`, `sauces[]`) that merge into the **What's On Hand** matcher for review.
 - **Privacy & Performance:**
   - Zero third-party trackers, zero ad networks, zero external font/script bloat.
-  - Accessible keyboard navigation, high-contrast light and dark themes, and mobile-first touch targets.
+  - Simplistic, professional aesthetic supporting light and dark mode (defaulting to dark mode, persisted in `localStorage`), accessible keyboard navigation, and mobile-first touch targets.
 
 ---
 

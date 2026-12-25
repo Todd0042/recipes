@@ -9,7 +9,7 @@ interface Props {
 }
 
 const {
-  title = 'OpenKitchen — Public, Zero-Gatekeeping Recipes',
+  title = 'OpenKitchen — Open, Zero-Gatekeeping Recipes',
   description = 'Open, sortable, filterable, zero-waste recipes hosted openly at openkitchen.todd0042.dev.',
   activeNav = 'browse',
   jsonLd,
@@ -17,7 +17,7 @@ const {
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -27,8 +27,9 @@ const {
     <script is:inline>
       (() => {
         const stored = localStorage.getItem('openkitchen:theme');
-        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        if (stored === 'dark' || (!stored && prefersDark)) {
+        if (stored === 'light') {
+          document.documentElement.classList.remove('dark');
+        } else {
           document.documentElement.classList.add('dark');
         }
       })();
@@ -38,45 +39,44 @@ const {
     )}
   </head>
   <body class="min-h-screen flex flex-col">
-    <header class="no-print sticky top-0 z-40 border-b border-stone-200/80 bg-white/90 backdrop-blur dark:border-stone-800 dark:bg-stone-950/90">
+    <header class="no-print sticky top-0 z-40 border-b border-stone-200 bg-white/90 backdrop-blur dark:border-stone-800/80 dark:bg-[#0b0b0d]/90">
       <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <div class="flex items-center gap-6">
-          <a href="/" class="flex items-center gap-2 font-bold tracking-tight text-stone-900 dark:text-stone-100">
-            <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-amber-600 text-sm font-black text-white">OK</span>
-            <span>OpenKitchen</span>
+          <a href="/" class="flex items-baseline gap-2.5 tracking-tight text-stone-900 dark:text-stone-100">
+            <span class="text-base font-bold">OpenKitchen</span>
             <span class="hidden text-xs font-normal text-stone-500 sm:inline">openkitchen.todd0042.dev</span>
           </a>
 
-          <nav aria-label="Primary" class="flex items-center gap-1 sm:gap-2">
+          <nav aria-label="Primary" class="flex items-center gap-1">
             <a
               href="/"
               class:list={[
-                'rounded-lg px-3 py-1.5 text-sm font-medium transition',
+                'rounded-md px-2.5 py-1.5 text-xs font-medium transition sm:text-sm',
                 activeNav === 'browse'
-                  ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900'
-                  : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900 dark:text-stone-300 dark:hover:bg-stone-800 dark:hover:text-stone-100',
+                  ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-950'
+                  : 'text-stone-600 hover:text-stone-950 dark:text-stone-400 dark:hover:text-stone-100',
               ]}
             >
-              Browse
+              Recipes
             </a>
             <a
               href="/pantry"
               class:list={[
-                'rounded-lg px-3 py-1.5 text-sm font-medium transition',
+                'rounded-md px-2.5 py-1.5 text-xs font-medium transition sm:text-sm',
                 activeNav === 'pantry'
-                  ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900'
-                  : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900 dark:text-stone-300 dark:hover:bg-stone-800 dark:hover:text-stone-100',
+                  ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-950'
+                  : 'text-stone-600 hover:text-stone-950 dark:text-stone-400 dark:hover:text-stone-100',
               ]}
             >
-              What's On Hand
+              On Hand
             </a>
             <a
               href="/waste-nothing"
               class:list={[
-                'rounded-lg px-3 py-1.5 text-sm font-medium transition',
+                'rounded-md px-2.5 py-1.5 text-xs font-medium transition sm:text-sm',
                 activeNav === 'waste-nothing'
-                  ? 'bg-emerald-700 text-white dark:bg-emerald-500 dark:text-stone-950'
-                  : 'text-emerald-800 hover:bg-emerald-50 dark:text-emerald-300 dark:hover:bg-emerald-950/60',
+                  ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-950'
+                  : 'text-stone-600 hover:text-stone-950 dark:text-stone-400 dark:hover:text-stone-100',
               ]}
             >
               Waste Nothing
@@ -84,10 +84,10 @@ const {
             <a
               href="/shopping-list"
               class:list={[
-                'rounded-lg px-3 py-1.5 text-sm font-medium transition',
+                'rounded-md px-2.5 py-1.5 text-xs font-medium transition sm:text-sm',
                 activeNav === 'shopping-list'
-                  ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900'
-                  : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900 dark:text-stone-300 dark:hover:bg-stone-800 dark:hover:text-stone-100',
+                  ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-950'
+                  : 'text-stone-600 hover:text-stone-950 dark:text-stone-400 dark:hover:text-stone-100',
               ]}
             >
               Shopping List
@@ -95,10 +95,10 @@ const {
             <a
               href="/import"
               class:list={[
-                'hidden rounded-lg px-3 py-1.5 text-sm font-medium transition sm:inline-block',
+                'hidden rounded-md px-2.5 py-1.5 text-xs font-medium transition sm:inline-block sm:text-sm',
                 activeNav === 'import'
-                  ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900'
-                  : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900 dark:text-stone-300 dark:hover:bg-stone-800 dark:hover:text-stone-100',
+                  ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-950'
+                  : 'text-stone-600 hover:text-stone-950 dark:text-stone-400 dark:hover:text-stone-100',
               ]}
             >
               Import
@@ -107,51 +107,48 @@ const {
         </div>
 
         <div class="flex items-center gap-2">
-          <a
-            href="/recipes-index.json"
-            class="hidden rounded-lg border border-stone-200 px-2.5 py-1 text-xs font-medium text-stone-600 hover:bg-stone-100 dark:border-stone-800 dark:text-stone-300 dark:hover:bg-stone-800 md:inline-block"
-            title="Public JSON Index"
-          >
-            JSON
-          </a>
-          <a
-            href="/feed.xml"
-            class="hidden rounded-lg border border-stone-200 px-2.5 py-1 text-xs font-medium text-stone-600 hover:bg-stone-100 dark:border-stone-800 dark:text-stone-300 dark:hover:bg-stone-800 md:inline-block"
-            title="RSS Feed"
-          >
-            RSS
-          </a>
           <button
             id="theme-toggle"
             type="button"
-            class="rounded-lg border border-stone-200 px-2.5 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-100 dark:border-stone-800 dark:text-stone-200 dark:hover:bg-stone-800"
-            aria-label="Toggle color theme"
+            class="inline-flex items-center gap-1.5 rounded-md border border-stone-200 bg-transparent px-2.5 py-1.5 text-xs font-medium text-stone-700 transition hover:bg-stone-100 dark:border-stone-800 dark:text-stone-300 dark:hover:bg-stone-900"
+            aria-label="Toggle light or dark mode"
           >
-            Theme
+            <span id="theme-label">Light</span>
           </button>
         </div>
       </div>
     </header>
 
-    <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
+    <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
       <slot />
     </main>
 
-    <footer class="no-print border-t border-stone-200 bg-white/60 py-5 text-xs text-stone-500 dark:border-stone-800 dark:bg-stone-950/60 dark:text-stone-400">
+    <footer class="no-print border-t border-stone-200 py-5 text-xs text-stone-500 dark:border-stone-800/80 dark:text-stone-500">
       <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 sm:px-6">
-        <p>OpenKitchen — 100% public recipes. Zero paywalls, zero accounts, zero tracking.</p>
+        <p>OpenKitchen — Public recipes with zero accounts, zero paywalls, and zero tracking.</p>
         <div class="flex items-center gap-4">
-          <a href="/recipes-full.json" class="underline hover:text-stone-800 dark:hover:text-stone-200">Full JSON Export</a>
-          <a href="/feed.xml" class="underline hover:text-stone-800 dark:hover:text-stone-200">RSS Feed</a>
+          <a href="/recipes-index.json" class="hover:text-stone-800 dark:hover:text-stone-200">Index JSON</a>
+          <a href="/recipes-full.json" class="hover:text-stone-800 dark:hover:text-stone-200">Full JSON</a>
+          <a href="/feed.xml" class="hover:text-stone-800 dark:hover:text-stone-200">RSS</a>
         </div>
       </div>
     </footer>
 
     <script is:inline>
-      document.getElementById('theme-toggle')?.addEventListener('click', () => {
-        const isDark = document.documentElement.classList.toggle('dark');
-        localStorage.setItem('openkitchen:theme', isDark ? 'dark' : 'light');
-      });
+      (() => {
+        const btn = document.getElementById('theme-toggle');
+        const label = document.getElementById('theme-label');
+        const syncLabel = () => {
+          const isDark = document.documentElement.classList.contains('dark');
+          if (label) label.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+        };
+        syncLabel();
+        btn?.addEventListener('click', () => {
+          const isDark = document.documentElement.classList.toggle('dark');
+          localStorage.setItem('openkitchen:theme', isDark ? 'dark' : 'light');
+          syncLabel();
+        });
+      })();
     </script>
   </body>
 </html>
