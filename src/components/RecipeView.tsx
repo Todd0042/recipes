@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Check,
   ChevronDown,
@@ -6,13 +6,22 @@ import {
   Clock,
   Copy,
   Download,
+  GitBranch,
+  Plus,
   Printer,
   Recycle,
   RotateCcw,
   Sparkles,
   Sun,
+  Trash2,
+  X,
 } from 'lucide-react';
-import type { Recipe, RecipeIngredient } from '../lib/recipe-schema';
+import type {
+  AlterationChange,
+  Recipe,
+  RecipeAlteration,
+  RecipeIngredient,
+} from '../lib/recipe-schema';
 
 interface Props {
   recipe: Recipe;
@@ -54,6 +63,147 @@ function formatClock(totalSeconds: number): string {
   return `${mins}:${String(secs).padStart(2, '0')}`;
 }
 
+interface AlterationPalette {
+  name: string;
+  label: string;
+  dot: string;
+  ins: string;
+  note: string;
+  pill: string;
+}
+
+const ALTERATION_PALETTES: AlterationPalette[] = [
+  {
+    name: 'fuchsia',
+    label: 'Fuchsia',
+    dot: 'bg-fuchsia-600',
+    ins: 'bg-fuchsia-50 text-fuchsia-700 dark:bg-fuchsia-950/60 dark:text-fuchsia-300',
+    note: 'text-fuchsia-700/80 dark:text-fuchsia-300/80',
+    pill: 'bg-fuchsia-100 text-fuchsia-800 dark:bg-fuchsia-900/60 dark:text-fuchsia-200',
+  },
+  {
+    name: 'sky',
+    label: 'Sky',
+    dot: 'bg-sky-600',
+    ins: 'bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300',
+    note: 'text-sky-700/80 dark:text-sky-300/80',
+    pill: 'bg-sky-100 text-sky-800 dark:bg-sky-900/60 dark:text-sky-200',
+  },
+  {
+    name: 'orange',
+    label: 'Orange',
+    dot: 'bg-orange-600',
+    ins: 'bg-orange-50 text-orange-700 dark:bg-orange-950/60 dark:text-orange-300',
+    note: 'text-orange-700/80 dark:text-orange-300/80',
+    pill: 'bg-orange-100 text-orange-800 dark:bg-orange-900/60 dark:text-orange-200',
+  },
+  {
+    name: 'violet',
+    label: 'Violet',
+    dot: 'bg-violet-600',
+    ins: 'bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300',
+    note: 'text-violet-700/80 dark:text-violet-300/80',
+    pill: 'bg-violet-100 text-violet-800 dark:bg-violet-900/60 dark:text-violet-200',
+  },
+  {
+    name: 'rose',
+    label: 'Rose',
+    dot: 'bg-rose-600',
+    ins: 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300',
+    note: 'text-rose-700/80 dark:text-rose-300/80',
+    pill: 'bg-rose-100 text-rose-800 dark:bg-rose-900/60 dark:text-rose-200',
+  },
+  {
+    name: 'teal',
+    label: 'Teal',
+    dot: 'bg-teal-600',
+    ins: 'bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300',
+    note: 'text-teal-700/80 dark:text-teal-300/80',
+    pill: 'bg-teal-100 text-teal-800 dark:bg-teal-900/60 dark:text-teal-200',
+  },
+];
+
+function getPaletteForAlteration(alt: RecipeAlteration, index: number): AlterationPalette {
+  if (alt.color) {
+    const found = ALTERATION_PALETTES.find((p) => p.name === alt.color);
+    if (found) return found;
+  }
+  return ALTERATION_PALETTES[index % ALTERATION_PALETTES.length];
+}
+
+interface MatchedAlteration {
+  change: AlterationChange;
+  palette: AlterationPalette;
+  author: string;
+  title: string;
+}
+
+function renderAlteredText(baseText: string, matches: MatchedAlteration[], showAuthorTag: boolean) {
+  if (matches.length === 0) return baseText;
+
+  if (matches.length === 1) {
+    const { change, palette } = matches[0];
+    const find = change.find?.trim();
+    if (find) {
+      const idx = baseText.toLowerCase().indexOf(find.toLowerCase());
+      if (idx !== -1) {
+        const before = baseText.slice(0, idx);
+        const matched = baseText.slice(idx, idx + find.length);
+        const after = baseText.slice(idx + find.length);
+        return (
+          <>
+            {before}
+            <del className="line-through decoration-2 text-stone-400 dark:text-stone-500">
+              {matched}
+            </del>
+            <ins className={`ml-1.5 rounded px-1.5 py-0.5 font-semibold no-underline ${palette.ins}`}>
+              {change.replacement}
+            </ins>
+            {after}
+            {change.note && (
+              <span className={`ml-2 text-xs italic ${palette.note}`}>({change.note})</span>
+            )}
+          </>
+        );
+      }
+    }
+
+    return (
+      <>
+        <del className="line-through decoration-2 text-stone-400 dark:text-stone-500">
+          {baseText}
+        </del>
+        <ins className={`ml-1.5 rounded px-1.5 py-0.5 font-semibold no-underline ${palette.ins}`}>
+          {change.replacement}
+        </ins>
+        {change.note && (
+          <span className={`ml-2 text-xs italic ${palette.note}`}>({change.note})</span>
+        )}
+      </>
+    );
+  }
+
+  // Multiple alterations overlaid on the same line: cross out original once, show each alteration in its own color
+  return (
+    <>
+      <del className="line-through decoration-2 text-stone-400 dark:text-stone-500">
+        {baseText}
+      </del>
+      {matches.map((m, i) => (
+        <span key={i} className="ml-1.5 inline-flex flex-wrap items-center gap-1">
+          <ins className={`rounded px-1.5 py-0.5 font-semibold no-underline ${m.palette.ins}`}>
+            {showAuthorTag ? `${m.author}: ` : ''}
+            {m.change.replacement}
+          </ins>
+          {m.change.note && (
+            <span className={`text-xs italic ${m.palette.note}`}>({m.change.note})</span>
+          )}
+        </span>
+      ))}
+    </>
+  );
+}
+
 export default function RecipeView({ recipe }: Props) {
   const [scale, setScale] = useState(1);
   const [checkedIngredients, setCheckedIngredients] = useState<Record<string, boolean>>({});
@@ -76,9 +226,31 @@ export default function RecipeView({ recipe }: Props) {
   const [wakeLockActive, setWakeLockActive] = useState(false);
   const [wakeLockSentinel, setWakeLockSentinel] = useState<WakeLockSentinel | null>(null);
   const [copied, setCopied] = useState(false);
+  const [copiedAlt, setCopiedAlt] = useState(false);
   const [activeTimer, setActiveTimer] = useState<{ label: string; remaining: number; running: boolean } | null>(null);
 
+  // Alterations state
+  const [localAlterations, setLocalAlterations] = useState<RecipeAlteration[]>([]);
+  const [remoteAlterations, setRemoteAlterations] = useState<RecipeAlteration[]>([]);
+  const [selectedAlterationId, setSelectedAlterationId] = useState<string>('base');
+  const [showAlterModal, setShowAlterModal] = useState(false);
+
+  // Add alteration form state
+  const firstPart = recipe.parts[0];
+  const [altTitle, setAltTitle] = useState('');
+  const [altAuthor, setAltAuthor] = useState('');
+  const [agreedPublicFree, setAgreedPublicFree] = useState(false);
+  const [draftChanges, setDraftChanges] = useState<AlterationChange[]>([]);
+  const [targetPart, setTargetPart] = useState<number>(firstPart?.part ?? 1);
+  const [targetType, setTargetType] = useState<'ingredient' | 'instruction'>('ingredient');
+  const [targetIndex, setTargetIndex] = useState<number>(0);
+  const [findPhrase, setFindPhrase] = useState<string>(firstPart?.ingredients[0]?.raw ?? '');
+  const [replacementText, setReplacementText] = useState('');
+  const [changeNote, setChangeNote] = useState('');
+  const [submitStatus, setSubmitStatus] = useState<string | null>(null);
+
   const storagePrefix = `openkitchen:recipe:${recipe.slug}`;
+  const localAltKey = `openkitchen:alterations:${recipe.slug}`;
 
   useEffect(() => {
     try {
@@ -90,10 +262,190 @@ export default function RecipeView({ recipe }: Props) {
       if (savedSections) {
         setExpandedSections((prev) => ({ ...prev, ...JSON.parse(savedSections) }));
       }
+      const savedAlts = localStorage.getItem(localAltKey);
+      if (savedAlts) setLocalAlterations(JSON.parse(savedAlts));
+
+      const params = new URLSearchParams(window.location.search);
+      const altParam = params.get('alt');
+      if (altParam) setSelectedAlterationId(altParam);
     } catch {
       // ignore storage errors
     }
-  }, [storagePrefix]);
+
+    // Optional live community alterations endpoint (Cloudflare Pages Function / D1 if deployed)
+    fetch(`/api/alterations?slug=${encodeURIComponent(recipe.slug)}`)
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => {
+        if (Array.isArray(data)) setRemoteAlterations(data);
+      })
+      .catch(() => {
+        // Static-only mode: no API endpoint configured
+      });
+  }, [storagePrefix, localAltKey, recipe.slug]);
+
+  const allAlterations = useMemo(() => {
+    const byId = new Map<
+      string,
+      RecipeAlteration & { source: 'public' | 'local'; palette: AlterationPalette }
+    >();
+    const combined = [...(recipe.alterations ?? []), ...remoteAlterations];
+    combined.forEach((alt) => {
+      if (!byId.has(alt.id)) {
+        const idx = byId.size;
+        byId.set(alt.id, { ...alt, source: 'public', palette: getPaletteForAlteration(alt, idx) });
+      }
+    });
+    localAlterations.forEach((alt) => {
+      if (!byId.has(alt.id)) {
+        const idx = byId.size;
+        byId.set(alt.id, { ...alt, source: 'local', palette: getPaletteForAlteration(alt, idx) });
+      }
+    });
+    return Array.from(byId.values());
+  }, [recipe.alterations, remoteAlterations, localAlterations]);
+
+  const activeAlterations = useMemo(() => {
+    if (selectedAlterationId === 'base') return [];
+    if (selectedAlterationId === 'all') return allAlterations;
+    const single = allAlterations.find((a) => a.id === selectedAlterationId);
+    return single ? [single] : [];
+  }, [allAlterations, selectedAlterationId]);
+
+  const activeAlteration = activeAlterations.length === 1 ? activeAlterations[0] : null;
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (selectedAlterationId === 'base') {
+      params.delete('alt');
+    } else {
+      params.set('alt', selectedAlterationId);
+    }
+    const qs = params.toString();
+    const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+    window.history.replaceState(null, '', nextUrl);
+  }, [selectedAlterationId]);
+
+  const selectedTargetPartObj = useMemo(
+    () => recipe.parts.find((p) => p.part === targetPart) ?? recipe.parts[0],
+    [recipe.parts, targetPart],
+  );
+
+  const availableTargets = useMemo(() => {
+    if (!selectedTargetPartObj) return [];
+    if (targetType === 'ingredient') {
+      return selectedTargetPartObj.ingredients.map((ing, idx) => ({
+        index: idx,
+        label: ing.raw,
+      }));
+    }
+    return selectedTargetPartObj.instructions.map((inst, idx) => ({
+      index: idx,
+      label: `${inst.step}. ${inst.text}`,
+      rawText: inst.text,
+    }));
+  }, [selectedTargetPartObj, targetType]);
+
+  const syncDefaultFind = (partNum: number, kind: 'ingredient' | 'instruction', idx: number) => {
+    const partObj = recipe.parts.find((p) => p.part === partNum);
+    if (!partObj) return;
+    if (kind === 'ingredient') {
+      setFindPhrase(partObj.ingredients[idx]?.raw ?? '');
+    } else {
+      setFindPhrase(partObj.instructions[idx]?.text ?? '');
+    }
+  };
+
+  const addDraftChange = () => {
+    if (!replacementText.trim()) return;
+    const change: AlterationChange = {
+      part: targetPart,
+      target_type: targetType,
+      index: targetIndex,
+      ...(findPhrase.trim() ? { find: findPhrase.trim() } : {}),
+      replacement: replacementText.trim(),
+      ...(changeNote.trim() ? { note: changeNote.trim() } : {}),
+    };
+    setDraftChanges((prev) => [...prev, change]);
+    setReplacementText('');
+    setChangeNote('');
+  };
+
+  const submitAlteration = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!agreedPublicFree) return;
+
+    const pendingChange: AlterationChange | null = replacementText.trim()
+      ? {
+          part: targetPart,
+          target_type: targetType,
+          index: targetIndex,
+          ...(findPhrase.trim() ? { find: findPhrase.trim() } : {}),
+          replacement: replacementText.trim(),
+          ...(changeNote.trim() ? { note: changeNote.trim() } : {}),
+        }
+      : null;
+
+    const finalChanges = pendingChange ? [...draftChanges, pendingChange] : draftChanges;
+    if (finalChanges.length === 0) return;
+
+    const nextIdx = allAlterations.length;
+    const assignedColor = ALTERATION_PALETTES[nextIdx % ALTERATION_PALETTES.length].name as RecipeAlteration['color'];
+
+    const newAlt: RecipeAlteration = {
+      id: `alt-${Date.now().toString(36)}`,
+      title: altTitle.trim() || `Alteration (${finalChanges.length} change${finalChanges.length > 1 ? 's' : ''})`,
+      author: altAuthor.trim() || 'Anonymous',
+      created_at: new Date().toISOString().slice(0, 10),
+      color: assignedColor,
+      agreed_public_free: true,
+      license: 'CC0-1.0',
+      changes: finalChanges,
+    };
+
+    const nextLocal = [newAlt, ...localAlterations];
+    setLocalAlterations(nextLocal);
+    try {
+      localStorage.setItem(localAltKey, JSON.stringify(nextLocal));
+    } catch {
+      // ignore
+    }
+
+    // Try optional live submission endpoint if deployed
+    try {
+      const res = await fetch('/api/alterations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug: recipe.slug, alteration: newAlt }),
+      });
+      if (res.ok) {
+        setRemoteAlterations((prev) => [newAlt, ...prev]);
+        setSubmitStatus('Published publicly and selected!');
+      } else {
+        setSubmitStatus('Saved and applied locally. Use "Copy Alteration JSON" to share into the public repo.');
+      }
+    } catch {
+      setSubmitStatus('Saved and applied locally. Use "Copy Alteration JSON" to share into the public repo.');
+    }
+
+    setSelectedAlterationId(newAlt.id);
+    setDraftChanges([]);
+    setReplacementText('');
+    setChangeNote('');
+    setAltTitle('');
+    setShowAlterModal(false);
+  };
+
+  const copyActiveAlterationJson = async () => {
+    if (!activeAlteration) return;
+    try {
+      const { source: _source, palette: _palette, ...clean } = activeAlteration;
+      await navigator.clipboard.writeText(JSON.stringify(clean, null, 2));
+      setCopiedAlt(true);
+      window.setTimeout(() => setCopiedAlt(false), 1800);
+    } catch {
+      // ignore
+    }
+  };
 
   useEffect(() => {
     if (!activeTimer || !activeTimer.running) return;
@@ -348,7 +700,305 @@ export default function RecipeView({ recipe }: Props) {
             </button>
           </div>
         </div>
+
+        {/* Public Alterations Bar */}
+        <div className="no-print mt-4 flex flex-col gap-3 rounded-xl border border-fuchsia-200/80 bg-fuchsia-50/40 p-3.5 dark:border-fuchsia-900/60 dark:bg-fuchsia-950/20">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <label
+                htmlFor="alterations-select"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-fuchsia-900 dark:text-fuchsia-200"
+              >
+                <GitBranch className="h-3.5 w-3.5" />
+                Personal Alterations:
+              </label>
+              <select
+                id="alterations-select"
+                value={selectedAlterationId}
+                onChange={(e) => setSelectedAlterationId(e.target.value)}
+                className="rounded-lg border border-fuchsia-200 bg-white px-2.5 py-1.5 text-xs font-medium text-stone-800 dark:border-fuchsia-800 dark:bg-stone-900 dark:text-stone-100"
+              >
+                <option value="base">Original Recipe (No Alterations)</option>
+                {allAlterations.length > 1 && (
+                  <option value="all">
+                    Overlay All Alterations ({allAlterations.length} color-coded)
+                  </option>
+                )}
+                {allAlterations.map((alt) => (
+                  <option key={alt.id} value={alt.id}>
+                    [{alt.palette.label}] {alt.title} — {alt.author} ({alt.changes.length} change{alt.changes.length > 1 ? 's' : ''}) [{alt.source === 'public' ? 'Public' : 'Local'}]
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {activeAlteration && (
+                <button
+                  type="button"
+                  onClick={copyActiveAlterationJson}
+                  className="inline-flex items-center gap-1 rounded-lg border border-fuchsia-300 bg-white px-2.5 py-1 text-xs font-medium text-fuchsia-800 hover:bg-fuchsia-50 dark:border-fuchsia-800 dark:bg-stone-900 dark:text-fuchsia-300"
+                >
+                  {copiedAlt ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copiedAlt ? 'Copied Alteration' : 'Copy Alteration JSON'}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setSubmitStatus(null);
+                  setShowAlterModal((v) => !v);
+                }}
+                className="inline-flex items-center gap-1 rounded-lg bg-fuchsia-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-fuchsia-800 dark:bg-fuchsia-600 dark:hover:bg-fuchsia-500"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Add Alteration
+              </button>
+            </div>
+          </div>
+
+          {activeAlterations.length > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-stone-800 dark:text-stone-200">
+              <div className="flex flex-wrap items-center gap-2">
+                {activeAlterations.map((alt) => (
+                  <span
+                    key={alt.id}
+                    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${alt.palette.pill}`}
+                  >
+                    <span className={`h-2 w-2 rounded-full ${alt.palette.dot}`} />
+                    {alt.title} ({alt.author})
+                  </span>
+                ))}
+                <span className="text-stone-600 dark:text-stone-400">
+                  All ingredient &amp; step changes from an alteration share its color.
+                </span>
+              </div>
+              {activeAlteration && (
+                <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${activeAlteration.palette.pill}`}>
+                  Public &amp; Free ({activeAlteration.license})
+                </span>
+              )}
+            </div>
+          )}
+
+          {submitStatus && (
+            <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400">{submitStatus}</p>
+          )}
+        </div>
       </header>
+
+      {/* Add Personal Alteration Drawer */}
+      {showAlterModal && (
+        <section className="no-print rounded-2xl border-2 border-fuchsia-300 bg-white p-5 shadow-md dark:border-fuchsia-800 dark:bg-stone-900">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-base font-bold text-stone-900 dark:text-stone-100">
+                Add a Public Personal Alteration
+              </h2>
+              <p className="text-xs text-stone-600 dark:text-stone-400">
+                Changes appear inline with crossed-out original text followed by your alteration in highlight color.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowAlterModal(false)}
+              className="rounded-lg p-1 text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800"
+              aria-label="Close alteration form"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+
+          <form onSubmit={submitAlteration} className="mt-4 space-y-4 text-xs">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label className="mb-1 block font-semibold text-stone-700 dark:text-stone-300">
+                  Alteration Name
+                </label>
+                <input
+                  type="text"
+                  value={altTitle}
+                  onChange={(e) => setAltTitle(e.target.value)}
+                  placeholder="e.g., Extra Ginger + 24h Dry Brine"
+                  className="w-full rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 text-stone-900 dark:border-stone-700 dark:bg-stone-950 dark:text-stone-100"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block font-semibold text-stone-700 dark:text-stone-300">
+                  Your Name / Handle (optional)
+                </label>
+                <input
+                  type="text"
+                  value={altAuthor}
+                  onChange={(e) => setAltAuthor(e.target.value)}
+                  placeholder="Anonymous"
+                  className="w-full rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 text-stone-900 dark:border-stone-700 dark:bg-stone-950 dark:text-stone-100"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-3 rounded-xl border border-stone-200 bg-stone-50 p-3.5 dark:border-stone-800 dark:bg-stone-950">
+              <p className="font-semibold text-stone-800 dark:text-stone-200">
+                1. Pick an ingredient or step to alter
+              </p>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                <select
+                  value={targetPart}
+                  onChange={(e) => {
+                    const nextPart = Number(e.target.value);
+                    setTargetPart(nextPart);
+                    setTargetIndex(0);
+                    syncDefaultFind(nextPart, targetType, 0);
+                  }}
+                  className="rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 dark:border-stone-700 dark:bg-stone-900"
+                >
+                  {recipe.parts.map((p) => (
+                    <option key={p.part} value={p.part}>
+                      Part {p.part}: {p.title}
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  value={targetType}
+                  onChange={(e) => {
+                    const nextType = e.target.value as 'ingredient' | 'instruction';
+                    setTargetType(nextType);
+                    setTargetIndex(0);
+                    syncDefaultFind(targetPart, nextType, 0);
+                  }}
+                  className="rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 dark:border-stone-700 dark:bg-stone-900"
+                >
+                  <option value="ingredient">Ingredient</option>
+                  <option value="instruction">Instruction Step</option>
+                </select>
+
+                <select
+                  value={targetIndex}
+                  onChange={(e) => {
+                    const nextIdx = Number(e.target.value);
+                    setTargetIndex(nextIdx);
+                    syncDefaultFind(targetPart, targetType, nextIdx);
+                  }}
+                  className="rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 dark:border-stone-700 dark:bg-stone-900"
+                >
+                  {availableTargets.map((t) => (
+                    <option key={t.index} value={t.index}>
+                      {t.label.slice(0, 65)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block font-medium text-stone-600 dark:text-stone-400">
+                    Words to cross out (leave full line or narrow to a phrase)
+                  </label>
+                  <input
+                    type="text"
+                    value={findPhrase}
+                    onChange={(e) => setFindPhrase(e.target.value)}
+                    className="w-full rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 dark:border-stone-700 dark:bg-stone-900"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block font-medium text-stone-600 dark:text-stone-400">
+                    Your alteration (shown in color after crossout)
+                  </label>
+                  <input
+                    type="text"
+                    value={replacementText}
+                    onChange={(e) => setReplacementText(e.target.value)}
+                    placeholder="e.g., 2 tsp Mizkan Rice Vinegar + 1/2 tsp fresh grated ginger"
+                    className="w-full rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 dark:border-stone-700 dark:bg-stone-900"
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <input
+                  type="text"
+                  value={changeNote}
+                  onChange={(e) => setChangeNote(e.target.value)}
+                  placeholder="Optional reason/note (e.g., brightens the teriyaki)"
+                  className="flex-1 rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 dark:border-stone-700 dark:bg-stone-900"
+                />
+                <button
+                  type="button"
+                  onClick={addDraftChange}
+                  disabled={!replacementText.trim()}
+                  className="rounded-lg border border-fuchsia-300 bg-fuchsia-50 px-3 py-1.5 font-semibold text-fuchsia-800 hover:bg-fuchsia-100 disabled:opacity-40 dark:border-fuchsia-800 dark:bg-fuchsia-950/60 dark:text-fuchsia-300"
+                >
+                  + Queue Another Change
+                </button>
+              </div>
+            </div>
+
+            {draftChanges.length > 0 && (
+              <div className="space-y-1.5">
+                <p className="font-semibold text-stone-700 dark:text-stone-300">
+                  Queued changes ({draftChanges.length}):
+                </p>
+                {draftChanges.map((ch, i) => (
+                  <div
+                    key={i}
+                    className="flex items-center justify-between rounded-lg border border-stone-200 bg-stone-50 px-3 py-1.5 dark:border-stone-800 dark:bg-stone-950"
+                  >
+                    <span>
+                      Part {ch.part} ({ch.target_type} #{ch.index + 1}):{' '}
+                      <del className="text-stone-400">{ch.find || 'Full line'}</del>{' '}
+                      <span className="font-semibold text-fuchsia-700 dark:text-fuchsia-300">
+                        {ch.replacement}
+                      </span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setDraftChanges((prev) => prev.filter((_, idx) => idx !== i))}
+                      className="text-rose-600 hover:text-rose-700"
+                      aria-label="Remove queued change"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Mandatory Public & Free License Agreement */}
+            <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50/70 p-3 text-stone-800 dark:border-amber-800 dark:bg-amber-950/30 dark:text-stone-200">
+              <input
+                type="checkbox"
+                required
+                checked={agreedPublicFree}
+                onChange={(e) => setAgreedPublicFree(e.target.checked)}
+                className="mt-0.5 rounded border-stone-400 accent-fuchsia-700"
+              />
+              <span>
+                <strong>Required Open License Agreement:</strong> I agree that my personal alteration is contributed to OpenKitchen to be{' '}
+                <strong>100% publicly available and completely free of charge</strong> (CC0 / Public Domain) for anyone to view, use, and share with no paywalls or gatekeeping.
+              </span>
+            </label>
+
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShowAlterModal(false)}
+                className="rounded-lg border border-stone-200 px-3.5 py-2 font-medium text-stone-700 dark:border-stone-700 dark:text-stone-300"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={!agreedPublicFree || (draftChanges.length === 0 && !replacementText.trim())}
+                className="rounded-lg bg-fuchsia-700 px-4 py-2 font-semibold text-white hover:bg-fuchsia-800 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Save &amp; Apply Alteration
+              </button>
+            </div>
+          </form>
+        </section>
+      )}
 
       {/* Active Floating Timer */}
       {activeTimer && (
@@ -454,6 +1104,20 @@ export default function RecipeView({ recipe }: Props) {
                       {part.ingredients.map((ing, idx) => {
                         const ingKey = `${part.part}-${idx}`;
                         const checked = !!checkedIngredients[ingKey];
+                        const ingMatches: MatchedAlteration[] = [];
+                        for (const alt of activeAlterations) {
+                          for (const c of alt.changes) {
+                            if (c.part === part.part && c.target_type === 'ingredient' && c.index === idx) {
+                              ingMatches.push({
+                                change: c,
+                                palette: alt.palette,
+                                author: alt.author,
+                                title: alt.title,
+                              });
+                            }
+                          }
+                        }
+                        const baseIngText = formatIngredientText(ing, scale);
                         return (
                           <li key={ingKey}>
                             <label className="flex cursor-pointer items-start gap-2.5 text-sm">
@@ -470,7 +1134,7 @@ export default function RecipeView({ recipe }: Props) {
                                     : 'text-stone-800 dark:text-stone-200'
                                 }
                               >
-                                {formatIngredientText(ing, scale)}
+                                {renderAlteredText(baseIngText, ingMatches, activeAlterations.length > 1)}
                                 {ing.from_part && (
                                   <a
                                     href={`#part-${ing.from_part}`}
@@ -493,10 +1157,23 @@ export default function RecipeView({ recipe }: Props) {
                       Instructions
                     </h3>
                     <ol className="mt-3 space-y-3">
-                      {part.instructions.map((inst) => {
+                      {part.instructions.map((inst, idx) => {
                         const stepKey = `${part.part}-step-${inst.step}`;
                         const done = !!checkedSteps[stepKey];
                         const timer = extractTimerSeconds(inst.text);
+                        const stepMatches: MatchedAlteration[] = [];
+                        for (const alt of activeAlterations) {
+                          for (const c of alt.changes) {
+                            if (c.part === part.part && c.target_type === 'instruction' && c.index === idx) {
+                              stepMatches.push({
+                                change: c,
+                                palette: alt.palette,
+                                author: alt.author,
+                                title: alt.title,
+                              });
+                            }
+                          }
+                        }
                         return (
                           <li
                             key={stepKey}
@@ -527,7 +1204,7 @@ export default function RecipeView({ recipe }: Props) {
                                         : 'text-stone-800 dark:text-stone-200'
                                   }`}
                                 >
-                                  {inst.text}
+                                  {renderAlteredText(inst.text, stepMatches, activeAlterations.length > 1)}
                                 </span>
                                 {timer && (
                                   <button

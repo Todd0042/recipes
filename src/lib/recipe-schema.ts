@@ -68,6 +68,26 @@ export const thingsToTrySchema = z.object({
   notes: z.array(experimentNoteSchema).default([]),
 });
 
+export const alterationChangeSchema = z.object({
+  part: z.number().int().positive(),
+  target_type: z.enum(['ingredient', 'instruction']),
+  index: z.number().int().nonnegative(),
+  find: z.string().optional(),
+  replacement: z.string().min(1),
+  note: z.string().optional(),
+});
+
+export const recipeAlterationSchema = z.object({
+  id: z.string().min(1),
+  title: z.string().min(1),
+  author: z.string().min(1).default('Anonymous'),
+  created_at: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  color: z.enum(['fuchsia', 'sky', 'orange', 'violet', 'rose', 'teal']).optional(),
+  agreed_public_free: z.literal(true),
+  license: z.literal('CC0-1.0').default('CC0-1.0'),
+  changes: z.array(alterationChangeSchema).min(1),
+});
+
 export const classificationSchema = z.object({
   course: z.array(z.string().min(1)).default([]),
   proteins: z.array(z.string().min(1)).default([]),
@@ -98,6 +118,7 @@ export const recipeSchema = z.object({
   parts: z.array(recipePartSchema).min(1),
   plating: platingSchema.optional(),
   things_to_try_next_time: thingsToTrySchema.optional(),
+  alterations: z.array(recipeAlterationSchema).default([]),
 });
 
 export type Recipe = z.infer<typeof recipeSchema>;
@@ -105,6 +126,8 @@ export type RecipePart = z.infer<typeof recipePartSchema>;
 export type RecipeIngredient = z.infer<typeof ingredientSchema>;
 export type WasteNothingBlock = z.infer<typeof wasteNothingBlockSchema>;
 export type WasteNothingItem = z.infer<typeof wasteNothingItemSchema>;
+export type AlterationChange = z.infer<typeof alterationChangeSchema>;
+export type RecipeAlteration = z.infer<typeof recipeAlterationSchema>;
 
 export interface RecipeIndexEntry {
   slug: string;

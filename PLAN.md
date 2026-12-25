@@ -54,6 +54,7 @@ Every recipe `.json` file follows a clean nested structure validated at build ti
 | `parts[].waste_nothing` *(optional)* | `object` | Collapsible `"WASTE NOTHING"` block at the end of a part (`ui.default_expanded: false`, `header`, `items[]` with `leftover`, `feeds_part`, `target_title`, `action`, optional `reusable_in_recipes[]`) |
 | `plating` | `object` | Collapsible plating layout (`center`, `sides[]`) |
 | `things_to_try_next_time` | `object` | Collapsible list of iterative cooking notes (`{ category, note }`) |
+| `alterations[]` *(optional)* | `object[]` | Public, zero-charge community/personal alterations (`id`, `title`, `author`, `created_at`, `agreed_public_free: true`, `license: "CC0-1.0"`, `changes[]` targeting `part`, `target_type`, `index`, optional `find` substring, and `replacement`) |
 
 Derived automatically during the build step:
 - `ingredient_count`: Count of entries across `parts[].ingredients[]`.
@@ -121,6 +122,11 @@ Designed specifically to stay usable on a phone or tablet next to a hot stove:
 - **Scale Servings (`0.5x`, `1x`, `2x`, custom):** Uses structured `quantity` and `unit` fields directly in each ingredient object—zero fragile regex guessing.
 - **Inline Step Timers:** Automatically detects duration phrases in steps (e.g., `60 seconds`, `1–2 minutes`, `5–10 minutes`) and offers one-tap countdown timers.
 - **Experiment Notes Callout:** Collapsible `Things to Try Next Time` card (collapsed or expanded on demand) so future adjustments stand out clearly.
+- **Public Community Alterations (Open & Free-of-Charge):**
+  - **Alterations Dropdown:** Every recipe page provides a dropdown listing the base recipe plus all community/personal alterations (`title`, `author`, and number of changes) visible to everyone.
+  - **Inline Crossout Diffs (Color-Coded per Alteration):** Selecting an alteration renders the original words with a strikethrough (`<del>`) immediately followed by the alteration text in a distinct color (`<ins>`). Each full alteration gets its own consistent color across all ingredients and instructions it modifies—so every change within one person's alteration shares the same color, while a second person's alteration uses a different color (with an option to view one alteration or overlay all).
+  - **Mandatory Open-License Consent:** Anyone can add an alteration (without login walls or fees) only after explicitly checking the required agreement that their alteration is 100% publicly available, free of charge, and unrestricted (`CC0-1.0` / Public Domain).
+  - **Persistence:** Alterations work immediately in-browser (`localStorage` + JSON export for Git PRs) and can optionally sync live to everyone via a Cloudflare Pages Function (`GET/POST /api/alterations`) backed by Cloudflare D1.
 - **Clean Print & Raw Export:**
   - `@media print` stylesheet expands all sections, hides UI chrome, and formats ingredients + steps cleanly onto minimal pages.
   - One-click **Download `.json`** and **Copy JSON / Markdown** buttons on every recipe.
@@ -141,6 +147,7 @@ Designed specifically to stay usable on a phone or tablet next to a hot stove:
     - `/feed.xml` (RSS/Atom feed of newly added/updated recipes).
 - **Hosting & CI/CD:**
   - **Cloudflare Pages** (`openkitchen.todd0042.dev`) — free unlimited static bandwidth, edge caching, automatic HTTPS, zero server upkeep, and zero gatekeeping.
+  - Optional **Cloudflare Pages Functions + D1** (`GET/POST /api/alterations`) for live, unauthenticated public submission & retrieval of community alterations (enforcing `agreed_public_free === true` server-side).
   - GitHub Actions workflow validates JSON schemas on every commit/PR and deploys to Cloudflare Pages on push to `main`.
 - **Local Vision LLM Architecture (Optional Client-Side Integration):**
   - The public site remains 100% static; the "Scan Fridge / Spices / Sauces" tool lives as an optional browser-side connector where the user points to their own local OpenAI-compatible or Ollama Vision endpoint (`http://127.0.0.1:11434/v1`) and selects a multimodal model.
