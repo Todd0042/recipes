@@ -1,0 +1,246 @@
+{
+  "schema_version": "1.0",
+  "slug": "roasted-jalapeno-pineapple-beef-jerky-bbq-glaze",
+  "title": "Roasted Jalapeno & Pineapple Beef Jerky + BBQ Glaze",
+  "summary": "A two-part sweet-heat beef jerky and zero-waste BBQ sauce: ~2 lbs lean beef marinated in a roasted jalapeno, caramelized pineapple, and Worcestershire puree, then dehydrated while all leftover marinade is boiled and simmered into a glossy sweet-heat BBQ glaze.",
+  "date_added": "2026-12-25",
+  "submission": {
+    "author": "Todd",
+    "agreed_open_free": true,
+    "no_copyright_trademark": true,
+    "license": "CC0-1.0"
+  },
+  "classification": {
+    "course": [
+      "Snack",
+      "Sauce"
+    ],
+    "proteins": [
+      "Beef"
+    ],
+    "key_ingredients": [
+      "Eye of Round",
+      "Top Round",
+      "Jalapenos",
+      "Pineapple",
+      "Worcestershire Sauce",
+      "Dark Brown Sugar",
+      "Garlic Powder",
+      "Onion Powder",
+      "Black Pepper"
+    ],
+    "equipment": [
+      "Broiler / Grill / Hot Skillet",
+      "Blender",
+      "Dehydrator",
+      "Saucepan"
+    ],
+    "methods": [
+      "Roasting",
+      "Blending",
+      "Marinating",
+      "Dehydrating",
+      "Boiling",
+      "Simmering"
+    ],
+    "flavor_profile": [
+      "Sweet-Heat",
+      "Smoky",
+      "Tangy",
+      "Savory"
+    ],
+    "difficulty": "Project",
+    "multi_part": true,
+    "has_experiment_notes": false
+  },
+  "parts": [
+    {
+      "part": 1,
+      "id": "roasted-jalapeno-pineapple-jerky",
+      "title": "Roasted Jalapeno & Pineapple Jerky (~2 lbs Beef)",
+      "ui": {
+        "collapsible": true,
+        "default_expanded": true
+      },
+      "ingredients": [
+        {
+          "raw": "~2 lbs lean beef (eye of round or top round), trimmed and sliced 1/8\" to 1/4\" thick",
+          "quantity": 2,
+          "unit": "lbs",
+          "item": "Lean beef (eye of round or top round)",
+          "note": "approx., trimmed and sliced 1/8\" to 1/4\" thick"
+        },
+        {
+          "raw": "6 whole jalapenos, roasted (stems removed; keep seeds for heat or scrape some out for milder)",
+          "quantity": 6,
+          "item": "Whole jalapenos",
+          "note": "roasted; stems removed; keep seeds for heat or scrape some out for milder"
+        },
+        {
+          "raw": "3 slices fresh pineapple (1/3-inch thick, peeled, core left in), roasted until caramelized",
+          "quantity": 3,
+          "item": "Fresh pineapple slices",
+          "note": "1/3-inch thick, peeled, core left in, roasted until caramelized"
+        },
+        {
+          "raw": "1 bottle (10 oz) Worcestershire sauce",
+          "quantity": 10,
+          "unit": "oz",
+          "item": "Worcestershire sauce",
+          "note": "1 bottle"
+        },
+        {
+          "raw": "1/3 cup dark brown sugar, packed",
+          "quantity": 0.333,
+          "unit": "cup",
+          "item": "Dark brown sugar",
+          "note": "packed"
+        },
+        {
+          "raw": "1 tbsp garlic powder",
+          "quantity": 1,
+          "unit": "tbsp",
+          "item": "Garlic powder"
+        },
+        {
+          "raw": "1 tbsp onion powder",
+          "quantity": 1,
+          "unit": "tbsp",
+          "item": "Onion powder"
+        },
+        {
+          "raw": "1 tsp coarse black pepper",
+          "quantity": 1,
+          "unit": "tsp",
+          "item": "Coarse black pepper"
+        },
+        {
+          "raw": "1/2 to 1 tsp salt (keep light since Worcestershire is salty)",
+          "quantity": 0.75,
+          "unit": "tsp",
+          "item": "Salt",
+          "note": "1/2 to 1 tsp; keep light since Worcestershire is salty"
+        }
+      ],
+      "instructions": [
+        {
+          "step": 1,
+          "text": "Roast the 6 jalapenos and 3 pineapple slices (broiler, grill, or hot skillet) until blistered and lightly charred. Let cool slightly and remove jalapeno stems."
+        },
+        {
+          "step": 2,
+          "text": "Add roasted jalapenos, roasted pineapple (core included), Worcestershire sauce, brown sugar, garlic powder, onion powder, black pepper, and salt to a blender."
+        },
+        {
+          "step": 3,
+          "text": "Blend until completely smooth into a thick, pourable puree."
+        },
+        {
+          "step": 4,
+          "text": "Coat beef strips thoroughly in a zip-top bag and refrigerate for 8–12 hours."
+        },
+        {
+          "step": 5,
+          "text": "Remove beef, let excess thick puree drip off (or lightly wipe), and arrange on dehydrator trays."
+        },
+        {
+          "step": 6,
+          "text": "Dehydrate at 160°F until dry and leathery but still bends without snapping (check an hour early so it doesn't overcook)."
+        },
+        {
+          "step": 7,
+          "text": "SAVE ALL LEFTOVER MARINADE FOR THE BBQ SAUCE.",
+          "important": true,
+          "feeds_part": 2
+        }
+      ],
+      "waste_nothing": {
+        "ui": {
+          "collapsible": true,
+          "default_expanded": false
+        },
+        "header": "WASTE NOTHING",
+        "items": [
+          {
+            "leftover": "All leftover blended jalapeno-pineapple jerky marinade",
+            "feeds_part": 2,
+            "target_title": "Leftover Marinade Sweet-Heat BBQ Sauce",
+            "action": "Pour all leftover marinade into a saucepan with 1/4 to 1/2 cup water (to prevent scorching before boiling), bring to a full rolling boil for 2–3 minutes for food safety, then simmer with extra Worcestershire, dark brown sugar, garlic powder, onion powder, and black pepper into a glossy sweet-heat BBQ glaze."
+          }
+        ]
+      }
+    },
+    {
+      "part": 2,
+      "id": "leftover-marinade-sweet-heat-bbq-sauce",
+      "title": "Leftover Marinade Sweet-Heat BBQ Sauce",
+      "ui": {
+        "collapsible": true,
+        "default_expanded": true
+      },
+      "ingredients": [
+        {
+          "raw": "All leftover blended jalapeno-pineapple jerky marinade (Note: No extra jalapenos needed—the 6 from the marinade carry plenty of heat)",
+          "item": "All leftover blended jalapeno-pineapple jerky marinade",
+          "note": "No extra jalapenos needed—the 6 from the marinade carry plenty of heat",
+          "from_part": 1
+        },
+        {
+          "raw": "1/4 to 1/2 cup water (to prevent scorching before boiling)",
+          "quantity": 0.375,
+          "unit": "cup",
+          "item": "Water",
+          "note": "1/4 to 1/2 cup; to prevent scorching before boiling"
+        },
+        {
+          "raw": "1/4 cup extra Worcestershire sauce",
+          "quantity": 0.25,
+          "unit": "cup",
+          "item": "Extra Worcestershire sauce"
+        },
+        {
+          "raw": "1/4 cup extra dark brown sugar (plus a splash of ketchup or tomato paste if you want classic BBQ body)",
+          "quantity": 0.25,
+          "unit": "cup",
+          "item": "Extra dark brown sugar",
+          "note": "plus a splash of ketchup or tomato paste if you want classic BBQ body"
+        },
+        {
+          "raw": "1/2 tsp extra garlic powder",
+          "quantity": 0.5,
+          "unit": "tsp",
+          "item": "Extra garlic powder"
+        },
+        {
+          "raw": "1/2 tsp extra onion powder",
+          "quantity": 0.5,
+          "unit": "tsp",
+          "item": "Extra onion powder"
+        },
+        {
+          "raw": "Pinch of black pepper and salt to taste",
+          "item": "Black pepper and salt",
+          "note": "pinch of black pepper and salt to taste"
+        }
+      ],
+      "instructions": [
+        {
+          "step": 1,
+          "text": "Pour leftover marinade and water into a saucepan and bring to a full rolling boil for 2–3 minutes to ensure food safety."
+        },
+        {
+          "step": 2,
+          "text": "Reduce heat to a simmer and stir in the extra Worcestershire sauce, brown sugar, garlic powder, onion powder, and black pepper."
+        },
+        {
+          "step": 3,
+          "text": "Simmer gently, stirring frequently so the pineapple sugars don't stick, until thickened to a glossy BBQ sauce consistency."
+        },
+        {
+          "step": 4,
+          "text": "Cool and store in an airtight container in the refrigerator."
+        }
+      ]
+    }
+  ]
+}
