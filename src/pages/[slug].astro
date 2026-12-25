@@ -1,8 +1,8 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import RecipeView from '../../components/RecipeView';
-import { loadAllRecipes } from '../../lib/recipes';
-import type { Recipe } from '../../lib/recipe-schema';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import RecipeView from '../components/RecipeView';
+import { loadAllRecipes } from '../lib/recipes';
+import type { Recipe } from '../lib/recipe-schema';
 
 export function getStaticPaths() {
   const recipes = loadAllRecipes();
@@ -42,7 +42,7 @@ const jsonLd = {
 ---
 
 <BaseLayout
-  title={`${recipe.title} — OpenKitchen`}
+  title={`${recipe.title} — OpenRecipes`}
   description={recipe.summary}
   activeNav="recipe"
   jsonLd={jsonLd}

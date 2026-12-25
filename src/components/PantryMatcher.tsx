@@ -281,7 +281,7 @@ export default function PantryMatcher({ recipes, allKnownIngredients }: Props) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="text-lg font-bold text-stone-900 dark:text-stone-100">
-            <a href={`/recipes/${entry.recipe.slug}`} className="hover:text-amber-700 hover:underline dark:hover:text-amber-400">
+            <a href={`/${entry.recipe.slug}`} className="hover:text-amber-700 hover:underline dark:hover:text-amber-400">
               {entry.recipe.title}
             </a>
           </h3>
@@ -534,7 +534,7 @@ export default function PantryMatcher({ recipes, allKnownIngredients }: Props) {
                     } catch (err) {
                       setScanStatus(null);
                       setScanError(
-                        `Connection failed (${err instanceof Error ? err.message : 'CORS/offline'}). Start Ollama with: OLLAMA_ORIGINS="https://openkitchen.todd0042.dev" ollama serve`,
+                        `Connection failed (${err instanceof Error ? err.message : 'CORS/offline'}). Start Ollama with: OLLAMA_ORIGINS="https://openrecipes.todd0042.dev" ollama serve`,
                       );
                     }
                   }}
@@ -546,8 +546,8 @@ export default function PantryMatcher({ recipes, allKnownIngredients }: Props) {
                 {scanError && <span className="text-rose-600 dark:text-rose-400">{scanError}</span>}
               </div>
               <p className="text-[11px] text-stone-500 dark:text-stone-400">
-                Tip for Ollama from <code>openkitchen.todd0042.dev</code>: run{' '}
-                <code>OLLAMA_ORIGINS=&quot;https://openkitchen.todd0042.dev&quot; ollama serve</code> so your browser can reach <code>127.0.0.1:11434</code>.
+                Tip for Ollama from <code>openrecipes.todd0042.dev</code>: run{' '}
+                <code>OLLAMA_ORIGINS=&quot;https://openrecipes.todd0042.dev&quot; ollama serve</code> so your browser can reach <code>127.0.0.1:11434</code>.
               </p>
             </div>
           )}

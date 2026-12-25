@@ -570,10 +570,10 @@ export default function RecipeView({ recipe }: Props) {
     const origin =
       typeof window !== 'undefined' && window.location.origin
         ? window.location.origin
-        : 'https://openkitchen.todd0042.dev';
+        : 'https://openrecipes.todd0042.dev';
     const altParam =
       selectedAlterationId !== 'base' ? `?alt=${encodeURIComponent(selectedAlterationId)}` : '';
-    const recipeFullUrl = `${origin}/recipes/${recipe.slug}${altParam}`;
+    const recipeFullUrl = `${origin}/${recipe.slug}${altParam}`;
     const shoppingFullUrl = `${origin}${shoppingListHref}`;
 
     QRCode.toDataURL(recipeFullUrl, { width: 132, margin: 1 })

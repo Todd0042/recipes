@@ -58,7 +58,7 @@ function getRecipeHref(recipe: RecipeIndexEntry): string {
   if (recipe.source === 'community' || recipe.source === 'local') {
     return `/community-recipe?slug=${encodeURIComponent(recipe.slug)}`;
   }
-  return `/recipes/${recipe.slug}`;
+  return `/${recipe.slug}`;
 }
 
 interface FacetItem {

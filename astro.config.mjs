@@ -3,7 +3,7 @@ import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  site: 'https://openkitchen.todd0042.dev',
+  site: 'https://openrecipes.todd0042.dev',
   output: 'static',
   integrations: [react()],
   vite: {

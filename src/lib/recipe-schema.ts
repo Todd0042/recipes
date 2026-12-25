@@ -127,9 +127,26 @@ export const footnotesSchema = z.object({
     .min(1),
 });
 
+export const RESERVED_SLUGS = new Set([
+  'pantry',
+  'waste-nothing',
+  'shopping-list',
+  'submit',
+  'import',
+  'community-recipe',
+  'api',
+  'feed',
+  'recipes-index',
+  'recipes-full',
+  'recipes',
+]);
+
 export const recipeSchema = z.object({
   schema_version: z.string().min(1),
-  slug: z.string().regex(/^[a-z0-9-]+$/, 'Slug must be lowercase alphanumeric with hyphens'),
+  slug: z
+    .string()
+    .regex(/^[a-z0-9-]+$/, 'Slug must be lowercase alphanumeric with hyphens')
+    .refine((s) => !RESERVED_SLUGS.has(s), 'Slug uses a reserved application route'),
   title: z.string().min(1),
   summary: z.string().min(1),
   date_added: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'date_added must be YYYY-MM-DD'),

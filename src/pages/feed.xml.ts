@@ -12,14 +12,14 @@ function escapeXml(value: string): string {
 
 export const GET: APIRoute = () => {
   const recipes = loadAllRecipes();
-  const baseUrl = 'https://openkitchen.todd0042.dev';
+  const baseUrl = 'https://openrecipes.todd0042.dev';
 
   const items = recipes
     .map(
       (r) => `    <item>
       <title>${escapeXml(r.title)}</title>
-      <link>${baseUrl}/recipes/${escapeXml(r.slug)}</link>
-      <guid>${baseUrl}/recipes/${escapeXml(r.slug)}</guid>
+      <link>${baseUrl}/${escapeXml(r.slug)}</link>
+      <guid>${baseUrl}/${escapeXml(r.slug)}</guid>
       <pubDate>${new Date(`${r.date_added}T00:00:00Z`).toUTCString()}</pubDate>
       <description>${escapeXml(r.summary)}</description>
     </item>`,
