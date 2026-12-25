@@ -10,7 +10,7 @@ Build a fast, public-first recipe web application backed directly by structured 
 - **No dark patterns or popups:** No newsletter modals, cookie-consent banners (zero tracking cookies used), or ad clutter.
 - **Recipe-first layout:** No multi-paragraph SEO life stories before ingredients—every page opens straight into the title, metadata summary, ingredients, and instructions.
 - **Open & portable data:** Recipes live as clean, structured `.json` files under `recipes/`, so the collection is directly machine-readable, collapsible in any editor or UI, and easy to validate, fork, or consume by any tool.
-- **Public Cloudflare hosting:** Hosted on Cloudflare Pages at `<subdomain>.todd0042.dev` (subdomain TBD — e.g., `recipes.todd0042.dev`, `kitchen.todd0042.dev`, `pantry.todd0042.dev`, `skillet.todd0042.dev`).
+- **Public Cloudflare hosting:** Hosted on Cloudflare Pages at `openkitchen.todd0042.dev`.
 
 ---
 
@@ -50,8 +50,8 @@ Every recipe `.json` file follows a clean nested structure validated at build ti
 | `classification.servings` | `string \| number` *(optional)* | Base yield for client-side scaling |
 | `classification.multi_part` | `boolean` | Flags multi-component meals (e.g., main + sauce + garnish) |
 | `classification.has_experiment_notes` | `boolean` | Flags recipes that include a `things_to_try_next_time` log |
-| `parts[]` | `object[]` | Collapsible recipe components with structured `ingredients[]` (`raw`, `quantity`, `unit`, `item`, `note`) and `instructions[]` (`step`, `text`, `important`, `feeds_part`) |
-| `waste_nothing[]` *(optional)* | `object[]` | Inter-part & cross-recipe leftover bridges (`after_part`, `next_part`, `leftover_item`, `headline`, `action`, `reusable_in_recipes[]`) rendered as a prominent **"WASTE NOTHING"** banner between parts |
+| `parts[]` | `object[]` | Collapsible recipe components with structured `ingredients[]` (`raw`, `quantity`, `unit`, `item`, `note`), `instructions[]` (`step`, `text`, `important`, `feeds_part`), and optional `waste_nothing` |
+| `parts[].waste_nothing` *(optional)* | `object` | Collapsible `"WASTE NOTHING"` block at the end of a part (`ui.default_expanded: false`, `header`, `items[]` with `leftover`, `feeds_part`, `target_title`, `action`, optional `reusable_in_recipes[]`) |
 | `plating` | `object` | Collapsible plating layout (`center`, `sides[]`) |
 | `things_to_try_next_time` | `object` | Collapsible list of iterative cooking notes (`{ category, note }`) |
 
@@ -115,7 +115,7 @@ Users can switch between **Card Grid** view and **Sortable Data Table** view:
 ### Recipe Page & Kitchen UX
 Designed specifically to stay usable on a phone or tablet next to a hot stove:
 - **Collapsible Multi-Part Layout:** Multi-part recipes (like a jerky + sauce + steak + garnish dinner) render a sticky section jump-bar, **Expand All / Collapse All** controls, and independently collapsible cards for each part, plating guide, and `things_to_try_next_time` notes (honoring `ui.default_expanded` while persisting user collapse preferences in `localStorage`).
-- **Prominent "WASTE NOTHING" Interstitial Banners:** Between one part and the next (e.g., between Part 1 Jerky and Part 2/3), a bold, high-contrast **WASTE NOTHING** header block calls out every usable leftover bit from the preceding part (such as leftover marinade, trimmed fat, or strained juice), explains how to prep/use it safely in the upcoming part, and links to any standalone recipes that reuse it.
+- **Collapsed "WASTE NOTHING" Header at the End of Source Parts:** When a part defines `waste_nothing` (such as at the end of Part 1 Teriyaki Beef Jerky), it renders at the bottom of that part as a collapsed **`WASTE NOTHING`** header (`ui.default_expanded: false`). Expanding it reveals the leftover bit(s) from that part (e.g., leftover jerky marinade), safe handling/prep steps, how it feeds the upcoming part, and links to any other recipes in the catalog that reuse it.
 - **Interactive Checkboxes (Local Only):** Tap ingredients as you gather/measure them and tap steps as you complete them (persisted per slug in `localStorage`, no account required).
 - **Keep Screen On:** Optional toggle using the browser Screen Wake Lock API so tablets/phones do not sleep mid-cook.
 - **Scale Servings (`0.5x`, `1x`, `2x`, custom):** Uses structured `quantity` and `unit` fields directly in each ingredient object—zero fragile regex guessing.
@@ -140,7 +140,7 @@ Designed specifically to stay usable on a phone or tablet next to a hot stove:
     - `/recipes-full.json` (open public JSON dump of the whole collection).
     - `/feed.xml` (RSS/Atom feed of newly added/updated recipes).
 - **Hosting & CI/CD:**
-  - **Cloudflare Pages** (`<subdomain>.todd0042.dev`) — free unlimited static bandwidth, edge caching, automatic HTTPS, zero server upkeep, and zero gatekeeping.
+  - **Cloudflare Pages** (`openkitchen.todd0042.dev`) — free unlimited static bandwidth, edge caching, automatic HTTPS, zero server upkeep, and zero gatekeeping.
   - GitHub Actions workflow validates JSON schemas on every commit/PR and deploys to Cloudflare Pages on push to `main`.
 - **Local Vision LLM Architecture (Optional Client-Side Integration):**
   - The public site remains 100% static; the "Scan Fridge / Spices / Sauces" tool lives as an optional browser-side connector where the user points to their own local OpenAI-compatible or Ollama Vision endpoint (`http://127.0.0.1:11434/v1`) and selects a multimodal model.
@@ -161,11 +161,11 @@ Designed specifically to stay usable on a phone or tablet next to a hot stove:
    - Implement Zod validation (`recipe.schema.json`) for `recipes/*.json` and generate `/recipes-index.json`.
    - Build the main browse view with full-text search, multi-facet include/exclude filters, URL query-param sync, and Grid + Sortable Table views.
 3. **Phase 3 — Kitchen-Ready Recipe View, "Waste Nothing" Bridges & Exports**
-   - Render collapsible multi-part recipes with Expand/Collapse All, jump navigation, prominent **WASTE NOTHING** inter-part banners, ingredient/step checkboxes, serving scaler, Wake Lock toggle, inline timers, and print CSS.
+   - Render collapsible multi-part recipes with Expand/Collapse All, jump navigation, collapsed **WASTE NOTHING** headers at the end of source parts, ingredient/step checkboxes, serving scaler, Wake Lock toggle, inline timers, and print CSS.
    - Build the `/waste-nothing` leftover index, raw `.json` download, `/recipes-full.json`, and `/feed.xml`.
 4. **Phase 4 — "What's On Hand" Pantry Matcher & Cloudflare Deployment**
    - Build the `/pantry` ingredient-matching engine (100% match / missing 1–2 / partial match %, normalized ingredient synonyms).
-   - Configure Cloudflare Pages deployment to `<subdomain>.todd0042.dev` and GitHub Actions schema checks.
+   - Configure Cloudflare Pages deployment to `openkitchen.todd0042.dev` and GitHub Actions schema checks.
    - Verify Lighthouse accessibility/performance scores and mobile usability.
 5. **Phase 5 — Optional Local Vision LLM Pantry Scanner**
    - Add optional Fridge, Spice Pantry, and Sauce Pantry photo uploaders on `/pantry` connected to a configurable local Vision LLM endpoint (e.g., Ollama on `127.0.0.1:11434/v1`).

@@ -133,7 +133,22 @@
           "important": true,
           "feeds_part": 3
         }
-      ]
+      ],
+      "waste_nothing": {
+        "ui": {
+          "collapsible": true,
+          "default_expanded": false
+        },
+        "header": "WASTE NOTHING",
+        "items": [
+          {
+            "leftover": "Leftover teriyaki beef jerky marinade",
+            "feeds_part": 3,
+            "target_title": "Whiskey-Mushroom Marinade Cream Sauce",
+            "action": "Save all leftover marinade, pour into a small pot with a splash of water (to keep it from over-reducing), and bring to a full rolling boil for 1–2 minutes before combining with the onions, garlic, and whiskey-soaked mushrooms in Part 3."
+          }
+        ]
+      }
     },
     {
       "part": 2,
